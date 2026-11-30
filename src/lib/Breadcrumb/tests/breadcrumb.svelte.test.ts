@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
+import Breadcrumb from '../breadcrumb.svelte';
 import BreadcrumbBasicTest from './breadcrumb-basic-test.svelte';
 
 describe('Breadcrumb Component', () => {
@@ -24,6 +25,34 @@ describe('Breadcrumb Component', () => {
         expect(dataItem).toHaveClass('breadcrumb-item');
         expect(dataItem).toHaveClass('active');
         expect(dataItem).toHaveAttribute('aria-current', 'page');
+    });
+
+    it('keeps consumer styles when the divider is an image', () => {
+        const divider = 'url("/chevron.svg")';
+        const { container } = render(Breadcrumb, { divider, style: 'margin-top: 8px' });
+        const nav = container.querySelector('nav');
+
+        expect(nav).toHaveStyle({ '--bs-breadcrumb-divider': divider, marginTop: '8px' });
+    });
+
+    it('escapes apostrophes, backslashes and newlines in text dividers', () => {
+        const { container } = render(Breadcrumb, { divider: "it's \\ here\nnext", style: 'margin-top: 8px' });
+        const nav = container.querySelector('nav');
+
+        expect(nav).toHaveStyle({
+            '--bs-breadcrumb-divider': "'it\\'s \\\\ here\\a next'",
+            marginTop: '8px'
+        });
+    });
+
+    it('keeps text beginning with url as text and preserves style-only usage', async () => {
+        const { container, rerender } = render(Breadcrumb, { divider: 'url label' });
+
+        expect(container.querySelector('nav')).toHaveStyle({ '--bs-breadcrumb-divider': "'url label'" });
+
+        await rerender({ divider: undefined, style: 'margin-top: 8px;' });
+
+        expect(container.querySelector('nav')).toHaveAttribute('style', 'margin-top: 8px;');
     });
 
     it('should render breadcrumb with custom dividers', () => {
