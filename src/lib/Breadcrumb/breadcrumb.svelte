@@ -56,12 +56,18 @@ Root breadcrumb component that contains breadcrumb items.
 
     let classes = $derived(uniqueClsx('breadcrumb', classValues));
     let styles: string | undefined = $derived.by(() => {
-        if (divider === undefined && style === undefined) {
-            return undefined;
+        if (divider === undefined) {
+            return style || undefined;
         }
-        return divider !== undefined
-            ? `--bs-breadcrumb-divider: ${divider.startsWith('url') ? divider : `'${divider}';${style || ''}`}`
-            : style || undefined;
+
+        const trimmedDivider = divider.trim();
+        const dividerValue = /^url\([\s\S]*\)$/i.test(trimmedDivider)
+            ? trimmedDivider
+            : "'" +
+              divider.replaceAll('\\', '\\\\').replaceAll("'", "\\'").replaceAll('\n', '\\a ').replaceAll('\r', '\\d ').replaceAll('\f', '\\c ') +
+              "'";
+
+        return [`--bs-breadcrumb-divider: ${dividerValue}`, style].filter(Boolean).join(';');
     });
 </script>
 
