@@ -54,14 +54,52 @@ Root breadcrumb component that contains breadcrumb items.
         }
     });
 
+    // Recognize complete image content tokens; don't let divider supply style declarations.
+    const cssWhitespace = /[ \t\r\n\f]*/.source;
+    const cssString = /(?:"(?:\\(?:\r\n|[\s\S])|[^"\\\r\n\f])*"|'(?:\\(?:\r\n|[\s\S])|[^'\\\r\n\f])*')/.source;
+    // eslint-disable-next-line no-control-regex -- Unquoted CSS URLs exclude ASCII control characters.
+    const unquotedUrl = /(?:\\[^\r\n\f]|[^"'()\\\x00-\x20\x7f])+/.source;
+    const cssUrl = `url\\(${cssWhitespace}(?:(?:${cssString}|${unquotedUrl})${cssWhitespace})?\\)`;
+    const imageDivider = new RegExp(
+        `^${cssUrl}(?:${cssWhitespace}(?:${cssString}|${cssUrl}))*(?:${cssWhitespace}/(?:${cssWhitespace}${cssString})+)?$`,
+        'i'
+    );
+
+    function quoteDividerText(value: string): string {
+        // Existing CSS escapes (e.g. \203A or \') keep their rendering.
+        const escaped = value.replace(/\\(?:[\da-f]{1,6}(?:\r\n|[ \t\r\n\f])?|\r\n|[\s\S])?|['\n\r\f]/gi, (match) => {
+            switch (match) {
+                case '\\':
+                    return '\\\\';
+                case "'":
+                    return "\\'";
+                case '\n':
+                    return '\\a ';
+                case '\r':
+                    return '\\d ';
+                case '\f':
+                    return '\\c ';
+                default:
+                    return match;
+            }
+        });
+        return `'${escaped}'`;
+    }
+
     let classes = $derived(uniqueClsx('breadcrumb', classValues));
     let styles: string | undefined = $derived.by(() => {
-        if (divider === undefined && style === undefined) {
-            return undefined;
+        if (divider == null) {
+            return style || undefined;
         }
-        return divider !== undefined
-            ? `--bs-breadcrumb-divider: ${divider.startsWith('url') ? divider : `'${divider}';${style || ''}`}`
-            : style || undefined;
+
+        const imageValue = divider.trim().replace(/;$/, '').trimEnd();
+        let dividerValue = imageValue;
+        if (!imageDivider.test(imageValue)) {
+            // Older docs published this percent-encoded SVG shape without CSS URL quotes.
+            const legacySvg = /^url\((data:image\/svg\+xml,%3csvg(?:[ \t]|%20|%3e)[^\r\n\f]*%3c(?:\/|%2f)svg%3e)\)$/i.exec(imageValue)?.[1];
+            dividerValue = legacySvg ? `url("${legacySvg.replace(/[\\"]/g, '\\$&')}")` : quoteDividerText(divider);
+        }
+        return [`--bs-breadcrumb-divider: ${dividerValue}`, style ?? ''].join(';');
     });
 </script>
 
