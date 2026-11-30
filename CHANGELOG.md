@@ -6,7 +6,7 @@ All notable changes to Bootstrap Svelte will be documented in this file.
 
 ### Fixed
 
-- Preserve inline styles with Breadcrumb image dividers and escape text dividers as CSS strings ([#67](https://github.com/WinkIntel/bootstrap-svelte/issues/67)).
+- Preserve inline styles with Breadcrumb image dividers, keep existing CSS escapes and image alternative text, and escape raw text dividers ([#67](https://github.com/WinkIntel/bootstrap-svelte/issues/67)).
 
 ## 1.3.0 — 2026-11-25
 
