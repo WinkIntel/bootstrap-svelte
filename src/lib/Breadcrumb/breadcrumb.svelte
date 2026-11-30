@@ -93,7 +93,12 @@ Root breadcrumb component that contains breadcrumb items.
         }
 
         const imageValue = divider.trim().replace(/;$/, '').trimEnd();
-        const dividerValue = imageDivider.test(imageValue) ? imageValue : quoteDividerText(divider);
+        let dividerValue = imageValue;
+        if (!imageDivider.test(imageValue)) {
+            // Older docs published this percent-encoded SVG shape without CSS URL quotes.
+            const legacySvg = /^url\((data:image\/svg\+xml,%3csvg(?:[ \t]|%20|%3e)[^\r\n\f]*%3c(?:\/|%2f)svg%3e)\)$/i.exec(imageValue)?.[1];
+            dividerValue = legacySvg ? `url("${legacySvg.replace(/[\\"]/g, '\\$&')}")` : quoteDividerText(divider);
+        }
         return [`--bs-breadcrumb-divider: ${dividerValue}`, style ?? ''].join(';');
     });
 </script>
