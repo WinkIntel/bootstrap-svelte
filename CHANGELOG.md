@@ -6,7 +6,7 @@ All notable changes to Bootstrap Svelte will be documented in this file.
 
 ### Fixed
 
-- Keep the Breadcrumb current item’s styling, `aria-current`, and link rendering in sync when active flags overlap, and preserve selection when its HTML ID changes ([#67](https://github.com/WinkIntel/bootstrap-svelte/issues/67)).
+- Use each Breadcrumb item’s `isActive` prop for active styling, `aria-current`, and link rendering in both server and client output. Active items still render without a link; mark only the current page active ([#67](https://github.com/WinkIntel/bootstrap-svelte/issues/67)).
 
 ## 1.3.1 — 2026-11-30
 

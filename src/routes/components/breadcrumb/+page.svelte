@@ -287,18 +287,23 @@
                         <td><code>isActive</code></td>
                         <td><code>boolean</code></td>
                         <td><code>false</code></td>
-                        <td>Whether the breadcrumb item is active (current page).</td>
+                        <td>Marks this item with <code>aria-current="page"</code> and renders it as text instead of a link.</td>
                     </tr>
                 </tbody>
             </table>
         </div>
+
+        <p>
+            Set <code>isActive</code> on only the current page. If multiple items are marked active, each gets the active styling and
+            <code>aria-current="page"</code> and renders without a link, both on the server and in the browser.
+        </p>
 
         <h3 class="h5 mt-4">CSS Classes</h3>
         <p>The component applies Bootstrap's breadcrumb classes based on the provided props:</p>
         <ul>
             <li><code>breadcrumb</code> - Base class for the Breadcrumb component</li>
             <li><code>breadcrumb-item</code> - Applied to Breadcrumb.Item components</li>
-            <li><code>active</code> - Applied to Breadcrumb.Item when isActive=true</li>
+            <li><code>active</code> - Applied to each Breadcrumb.Item with <code>isActive</code> set to true</li>
         </ul>
 
         <h3 class="h5 mt-4">CSS Variables</h3>
