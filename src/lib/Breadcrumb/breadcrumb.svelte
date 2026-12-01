@@ -31,7 +31,7 @@ Root breadcrumb component that contains breadcrumb items.
 -->
 <script lang="ts">
     import { uniqueClsx } from '$lib/common/css.js';
-    import { BreadcrumbRootState, initBreadcrumbRootState } from './breadcrumb.svelte.js';
+    import { initBreadcrumbRoot } from './breadcrumb.svelte.js';
     import type { Breadcrumb as BreadcrumbTypes } from './index.js';
 
     // Generate a unique ID for the component, in case one is not provided
@@ -48,11 +48,7 @@ Root breadcrumb component that contains breadcrumb items.
         ...restOfProps
     }: BreadcrumbTypes.RootProps = $props();
 
-    const _rootState: BreadcrumbRootState = initBreadcrumbRootState({
-        get id() {
-            return id;
-        }
-    });
+    initBreadcrumbRoot();
 
     // Recognize complete image content tokens; don't let divider supply style declarations.
     const cssWhitespace = /[ \t\r\n\f]*/.source;
