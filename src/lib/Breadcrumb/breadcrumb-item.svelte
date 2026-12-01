@@ -24,11 +24,11 @@ Breadcrumb item component for use within a Breadcrumb.Root.
 - `elementRef` (HTMLElement): Optional. Reference to the DOM element.
 - `href` (string): Optional. URL for the breadcrumb item. Defaults to "#!".
 - `id` (string): Optional. Unique ID for the breadcrumb item element.
-- `isActive` (boolean): Optional. Whether the breadcrumb item is active (current page). Defaults to false.
+- `isActive` (boolean): Optional. Marks this item as the current page, applies active styling and ARIA, and renders it without a link. Set it on only one item per root. Defaults to false.
 -->
 <script lang="ts">
     import { uniqueClsx } from '$lib/common/css.js';
-    import { BreadcrumbItemState, initBreadcrumbItemState } from './breadcrumb.svelte.js';
+    import { requireBreadcrumbRoot } from './breadcrumb.svelte.js';
     import type { Breadcrumb } from './index.js';
 
     // Generate a unique ID for the component, in case one is not provided
@@ -45,41 +45,17 @@ Breadcrumb item component for use within a Breadcrumb.Root.
         ...restOfProps
     }: Breadcrumb.ItemProps = $props();
 
-    const itemState: BreadcrumbItemState = initBreadcrumbItemState({
-        get id() {
-            return id;
-        },
-        get isActive() {
-            return isActive;
-        }
-    });
-
-    let previousIsActive: boolean | undefined;
+    requireBreadcrumbRoot();
 
     let classes = $derived(
         uniqueClsx(
             'breadcrumb-item',
             {
-                active: itemState.isActive
+                active: isActive
             },
             classValues
         )
     );
-
-    $effect(() => {
-        // Update the state when the isActive prop changes
-        if (id && previousIsActive !== undefined && previousIsActive !== isActive) {
-            const isItemActive = itemState.root.isBreadcrumbItemActive(id);
-
-            if (isActive && !isItemActive) {
-                itemState.root.setBreadcrumbItemActive(id);
-            } else if (!isActive && isItemActive) {
-                itemState.root.setBreadcrumbItemActive('');
-            }
-        }
-
-        previousIsActive = isActive;
-    });
 </script>
 
 <li aria-current={isActive ? 'page' : undefined} bind:this={elementRef} class={classes} {id} {...restOfProps}>
