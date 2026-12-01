@@ -31,7 +31,7 @@ Breadcrumb item component for use within a Breadcrumb.Root.
     import { BreadcrumbItemState, initBreadcrumbItemState } from './breadcrumb.svelte.js';
     import type { Breadcrumb } from './index.js';
 
-    // Generate a unique ID for the component, in case one is not provided
+    // Keep the root's selection independent of the caller's HTML id.
     const uid = $props.id();
 
     let {
@@ -45,10 +45,7 @@ Breadcrumb item component for use within a Breadcrumb.Root.
         ...restOfProps
     }: Breadcrumb.ItemProps = $props();
 
-    const itemState: BreadcrumbItemState = initBreadcrumbItemState({
-        get id() {
-            return id;
-        },
+    const itemState: BreadcrumbItemState = initBreadcrumbItemState(uid, {
         get isActive() {
             return isActive;
         }
@@ -68,11 +65,11 @@ Breadcrumb item component for use within a Breadcrumb.Root.
 
     $effect(() => {
         // Update the state when the isActive prop changes
-        if (id && previousIsActive !== undefined && previousIsActive !== isActive) {
-            const isItemActive = itemState.root.isBreadcrumbItemActive(id);
+        if (previousIsActive !== undefined && previousIsActive !== isActive) {
+            const isItemActive = itemState.root.isBreadcrumbItemActive(uid);
 
             if (isActive && !isItemActive) {
-                itemState.root.setBreadcrumbItemActive(id);
+                itemState.root.setBreadcrumbItemActive(uid);
             } else if (!isActive && isItemActive) {
                 itemState.root.setBreadcrumbItemActive('');
             }
@@ -82,8 +79,8 @@ Breadcrumb item component for use within a Breadcrumb.Root.
     });
 </script>
 
-<li aria-current={isActive ? 'page' : undefined} bind:this={elementRef} class={classes} {id} {...restOfProps}>
-    {#if isActive}
+<li aria-current={itemState.isActive ? 'page' : undefined} bind:this={elementRef} class={classes} {id} {...restOfProps}>
+    {#if itemState.isActive}
         {@render children?.()}
     {:else}
         <a {...anchorProps} {href}>{@render children?.()}</a>

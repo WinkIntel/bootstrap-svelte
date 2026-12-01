@@ -19,14 +19,15 @@ export class BreadcrumbRootState {
 }
 
 export class BreadcrumbItemState {
-    isActive = $derived.by(() => this.root.isBreadcrumbItemActive(this.props.id || ''));
+    isActive = $derived.by(() => this.root.isBreadcrumbItemActive(this.itemId));
 
     constructor(
-        readonly props: Breadcrumb.ItemProps,
+        readonly itemId: string,
+        readonly props: Pick<Breadcrumb.ItemProps, 'isActive'>,
         readonly root: BreadcrumbRootState
     ) {
         if (this.props.isActive) {
-            this.root.setBreadcrumbItemActive(this.props.id || '');
+            this.root.setBreadcrumbItemActive(this.itemId);
         }
     }
 }
@@ -39,10 +40,10 @@ export function initBreadcrumbRootState(props: Breadcrumb.RootProps): Breadcrumb
     return BreadcrumbRootContext.set(rootState);
 }
 
-export function initBreadcrumbItemState(props: Breadcrumb.ItemProps): BreadcrumbItemState {
+export function initBreadcrumbItemState(itemId: string, props: Pick<Breadcrumb.ItemProps, 'isActive'>): BreadcrumbItemState {
     if (!BreadcrumbRootContext.exists()) {
         throw new Error('BreadcrumbRootContext is not set. Please initialize it first.');
     }
     const rootState = BreadcrumbRootContext.get();
-    return BreadcrumbItemContext.set(new BreadcrumbItemState(props, rootState));
+    return BreadcrumbItemContext.set(new BreadcrumbItemState(itemId, props, rootState));
 }
