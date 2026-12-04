@@ -2,7 +2,7 @@
 
 All notable changes to Bootstrap Svelte will be documented in this file.
 
-## 1.3.2 — 2026-12-02
+## 1.3.2 — 2026-12-04
 
 ### Fixed
 
