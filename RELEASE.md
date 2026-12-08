@@ -139,7 +139,7 @@ pending diagnostic; inspect each requested run's result.
    generated agent documentation, structured metadata, and footer use the working
    tree's package version, including wording that calls it published. A merge can
    therefore advertise the new version before npm has it. Keep the merge, merged
-   CI, rehearsal, separate live-release approval, and publication coordinated in
+   CI, separate live-release approval, and publication coordinated in
    the same window; a short mismatch may still occur. If any gate fails or the
    window lapses, stop and notify the owner to agree corrective website/version
    handling rather than leaving the mismatch open-ended or publishing without
@@ -148,11 +148,16 @@ pending diagnostic; inspect each requested run's result.
 
     Apply and review maintenance workflow backports separately. Check effective
     environment and trusted-publisher settings before a release run. Record the
-    exact merged commit selected for rehearsal and publication. Any separately
+    exact merged commit selected for publication. Any separately
     authorized release tag must point to that final approved commit, including the
     dated changelog, rather than an earlier preparation commit.
 
-## Rehearse without publishing
+## Optional: rehearse without publishing
+
+For a normal release, skip this standalone run and go straight to
+[Publish the approved artifact](#publish-the-approved-artifact) after owner
+approval. Rehearse only when the owner specifically approves a no-publish check,
+for example after a release workflow change or while diagnosing packaging.
 
 With explicit approval to dispatch, select the approved ref in **Actions → Publish**,
 choose its matching channel and keep `dry-run: true` (the default). This branch
@@ -172,7 +177,7 @@ it emits a workflow warning and skips the npm call: npm rejects publishing an ex
 version even during a dry run. Current-run artifact verification still runs in full;
 it does not compare the tarball with the published npm tarball. A green rehearsal of
 an existing version cannot be followed by a live publish of that version. Select and
-review a new version, then rehearse that release before requesting live approval.
+review a new version before requesting live approval.
 Other registry responses fail closed. The job does not check out source, install
 dependencies, run lifecycle scripts, or receive OIDC permission.
 
@@ -183,11 +188,18 @@ lifecycle test runs a real, offline npm dry run. They are not live release evide
 
 ## Publish the approved artifact
 
-Only after separate live-release approval, dispatch the reviewed ref with the same
-channel and `dry-run: false`. This is a new run: inspect and approve its exact source,
-version, tarball SHA256 and artifact ID, rather than assuming an earlier rehearsal's
-artifact was reused. Environment reviewers can inspect the build logs/artifact
-before approval. Runs serialize across both release lines without cancelling a
+Only after separate live-release approval, dispatch **Actions → Publish** on the
+reviewed ref with the matching channel, `configuration-check: false`, and
+`dry-run: false`. The workflow input still defaults to `dry-run: true`; explicitly
+turn it off for a live release. A standalone rehearsal is not required.
+
+The live run builds, tests and packs its own artifact even when no rehearsal ran.
+Before approving the protected npm publication job, inspect this run's exact
+source commit, version, tarball SHA256 and artifact ID. If you did rehearse, the
+live run does not reuse the rehearsal artifact. The protected GitHub release-page
+job can still require a separate approval after npm publication.
+
+Runs serialize across both release lines without cancelling a
 running release. This is not a durable queue: with the current default concurrency
 queue, GitHub retains at most one pending run and replaces it when another is queued.
 A run waiting for environment approval can hold the package-wide lock and block both
