@@ -6,6 +6,7 @@ All notable changes to Bootstrap Svelte will be documented in this file.
 
 ### Fixed
 
+- Ignore invalid Badge positions that match inherited property names such as `toString` ([#67](https://github.com/WinkIntel/bootstrap-svelte/issues/67), item 8).
 - Use black labels when `backgroundColorVariant` sets the filled progress bar to `light`, `warning`, or `info` ([#67](https://github.com/WinkIntel/bootstrap-svelte/issues/67)).
   **Compatibility** — This default assumes Bootstrap’s stock palette. The inline `--bs-progress-bar-color` overrides Sass `$progress-bar-color` and normal stylesheet rules on the outer `.progress`. Set `color` or `--bs-progress-bar-color` on the inner bar via `barProps`, or pass `style="--bs-progress-bar-color: #fff"` to `ProgressBar` for a custom dark fill.
 

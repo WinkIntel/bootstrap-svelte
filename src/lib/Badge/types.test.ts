@@ -21,10 +21,8 @@ describe('Badge types', () => {
             expect(result).toBe(expected);
         });
 
-        test('returns no class for malformed positions', () => {
-            const result = transformBadgePosition('invalid-position');
-
-            expect(result).toBeUndefined();
+        test.each(['invalid-position', 'toString', 'constructor', '__proto__'])('returns no class for invalid position %s', (position) => {
+            expect(transformBadgePosition(position)).toBeUndefined();
         });
     });
 });
