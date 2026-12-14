@@ -24,11 +24,10 @@ export type BadgeRootProps = SpanElement & {
 
 /**
  * Transforms a logical badge position value into the corresponding Bootstrap CSS classes.
- * Returns a string with position-absolute class combined with the specific positioning
- * and translation classes required for proper badge placement.
  *
  * @param position - The logical position descriptor for the badge
- * @returns - Bootstrap CSS classes that implement the requested position
+ * @returns Bootstrap positioning classes for valid positions, or `undefined` for unknown positions,
+ * including inherited property names such as `toString`.
  */
 export function transformBadgePosition(position: BadgePosition): string;
 export function transformBadgePosition(position: string): string | undefined;
@@ -45,6 +44,10 @@ export function transformBadgePosition(position: string): string | undefined {
         'bottom-middle': 'top-100 start-50',
         'bottom-end': 'top-100 start-100'
     };
+    if (!Object.prototype.hasOwnProperty.call(positionTypeToClassMap, position)) {
+        return undefined;
+    }
+
     const positionClass = positionTypeToClassMap[position as BadgePosition];
-    return positionClass ? `position-absolute ${positionClass} translate-middle` : undefined;
+    return `position-absolute ${positionClass} translate-middle`;
 }
