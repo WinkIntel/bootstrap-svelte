@@ -2,7 +2,7 @@
 
 All notable changes to Bootstrap Svelte will be documented in this file.
 
-## Unreleased
+## 1.3.3 — Unreleased
 
 ### Fixed
 
