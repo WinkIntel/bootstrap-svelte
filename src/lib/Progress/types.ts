@@ -21,7 +21,7 @@ export type ProgressStackedProps = DivElement;
 export type ProgressProps = DivElement & {
     /** Accessible label for screen readers describing the progress bar */
     ariaLabel?: string;
-    /** Color variant for the progress track (background) */
+    /** Background color variant for the filled progress bar */
     backgroundColorVariant?: ProgressBackgroundColorVariant;
     /** Props passed to the inner progress bar element */
     barProps?: ProgressBarProps;

@@ -85,16 +85,20 @@ Supports percentage-based progress visualization with customizable styling, them
     // Root element...
     let classes: string = $derived(uniqueClsx('progress', classValues));
 
-    // Conditionally apply width to the root element's style if this bar is part of a stacked layout
     let styles: string | null | undefined = $derived.by(() => {
+        // Keep bg-* for its opacity reset. Default the inherited label color before consumer styles
+        // so bar classes and inline colors can still override it without !important.
+        const lightBar = backgroundColorVariant === 'light' || backgroundColorVariant === 'warning' || backgroundColorVariant === 'info';
+        const rootStyle = lightBar ? `--bs-progress-bar-color: #000;${style ?? ''}` : style;
+
         if (!isIndeterminate && widthPlacement === 'root') {
-            let cssProps: CSSProperties = fromStyle(style);
+            let cssProps: CSSProperties = fromStyle(rootStyle);
             return toStyle({
                 ...cssProps,
                 width: `${normalizedProgress.width}%`
             });
         }
-        return style;
+        return rootStyle;
     });
 
     // Bar element...
@@ -123,8 +127,7 @@ Supports percentage-based progress visualization with customizable styling, them
         return barStyle;
     });
 
-    // Apply Bootstrap's theme attribute for proper text contrast on dark backgrounds
-    // This ensures text remains visible when placed inside colored progress bars
+    // Preserve the dark theme for content nested inside dark bars.
     let theme = $derived.by(() => {
         const darkVariants = ['dark', 'primary', 'secondary', 'success', 'danger'];
         return darkVariants.includes(backgroundColorVariant ?? '') ? 'dark' : undefined;
