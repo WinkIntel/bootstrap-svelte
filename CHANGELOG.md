@@ -2,6 +2,12 @@
 
 All notable changes to Bootstrap Svelte will be documented in this file.
 
+## Unreleased
+
+### Fixed
+
+- Use dark labels on `light`, `warning`, and `info` progress bars and clarify that `backgroundColorVariant` colors the filled bar ([#67](https://github.com/WinkIntel/bootstrap-svelte/issues/67)).
+
 ## 2.4.2 — 2026-12-04
 
 ### Fixed
