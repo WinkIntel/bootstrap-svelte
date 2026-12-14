@@ -45,6 +45,10 @@ export function transformBadgePosition(position: string): string | undefined {
         'bottom-middle': 'top-100 start-50',
         'bottom-end': 'top-100 start-100'
     };
+    if (!Object.prototype.hasOwnProperty.call(positionTypeToClassMap, position)) {
+        return undefined;
+    }
+
     const positionClass = positionTypeToClassMap[position as BadgePosition];
-    return positionClass ? `position-absolute ${positionClass} translate-middle` : undefined;
+    return `position-absolute ${positionClass} translate-middle`;
 }
