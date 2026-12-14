@@ -38,6 +38,13 @@
 <ProgressBar valueNow={75} backgroundColorVariant="warning">75%</ProgressBar>
 <ProgressBar valueNow={100} backgroundColorVariant="danger">100%</ProgressBar>`;
 
+    const customLabelCode = `<ProgressBar
+  valueNow={50}
+  backgroundColorVariant="info"
+  style="--bs-info-rgb: 11, 94, 215; --bs-progress-bar-color: #fff">
+  50%
+</ProgressBar>`;
+
     const multipleProgressCode = `<ProgressStacked>
   <ProgressBar valueNow={15} />
   <ProgressBar valueNow={30} backgroundColorVariant="success" />
@@ -146,7 +153,8 @@
     <section class="mb-5" id="labels">
         <h2 class="wk-quick-link">Labels</h2>
         <p>
-            Add labels to your progress bars by placing text within the <code>ProgressBar</code> component.
+            Place the label inside <code>ProgressBar</code> if it fits within the fill. With <code>overflow-visible</code>, text can cross onto the
+            track, where the same color may be hard to read. Put longer labels above or beside the progress bar.
         </p>
         <div class="card">
             <div class="card-body">
@@ -162,7 +170,7 @@
     <section class="mb-5" id="backgrounds">
         <h2 class="wk-quick-link">Backgrounds</h2>
         <p>
-            Use <code>backgroundColorVariant</code> property to change the appearance of individual progress bars.
+            Use <code>backgroundColorVariant</code> to color the filled part of the bar.
         </p>
         <div class="card">
             <div class="card-body">
@@ -183,8 +191,13 @@
         </div>
 
         <p class="mt-4">
-            For progress bars with a custom background color and labels, the component will automatically adjust the text color to ensure sufficient
-            contrast.
+            <code>ProgressBar</code> assumes Bootstrap’s stock palette. Plain labels default to black only when you set
+            <code>backgroundColorVariant</code> to <code>light</code>, <code>warning</code> or <code>info</code>. Classes such as
+            <code>bg-warning</code> and <code>bg-info-subtle</code> can change or override the fill without changing the label color.
+        </p>
+        <p>
+            Links and other children with their own colors may still use the page theme. Set their color explicitly (for example,
+            <code>color: inherit</code>) or choose a theme via <code>barProps['data-bs-theme']</code> and check contrast against the fill.
         </p>
         <div class="card">
             <div class="card-body">
@@ -201,6 +214,20 @@
                     </div>
                 </div>
                 <SyntaxHighlighter code={backgroundsWithLabelsCode} />
+                <h3 class="h5 mt-4">Custom palettes</h3>
+                <p>
+                    The inline default overrides normal <code>--bs-progress-bar-color</code> rules on the outer <code>.progress</code>. Set
+                    <code>color</code>
+                    or <code>--bs-progress-bar-color</code> on the inner bar via <code>barProps.class</code> or
+                    <code>barProps.style</code>. You can also override the variable inline on <code>ProgressBar</code>, as shown here for a dark
+                    <code>info</code> fill.
+                </p>
+                <div class="mb-3">
+                    <ProgressBar valueNow={50} backgroundColorVariant="info" style="--bs-info-rgb: 11, 94, 215; --bs-progress-bar-color: #fff">
+                        50%
+                    </ProgressBar>
+                </div>
+                <SyntaxHighlighter code={customLabelCode} />
             </div>
         </div>
     </section>

@@ -118,6 +118,68 @@ describe('ProgressBar.svelte', () => {
         expect(progress).not.toHaveAttribute('aria-valuenow');
     });
 
+    test.each(['light', 'warning', 'info'] as const)('uses dark label text on the %s bar', (backgroundColorVariant) => {
+        const { getByRole } = render(ProgressBar, {
+            props: {
+                backgroundColorVariant,
+                valueNow: 50,
+                children: createRawSnippet(() => ({ render: () => '<span>50%</span>' }))
+            }
+        });
+        const bar = getByRole('progressbar').querySelector<HTMLElement>('.progress-bar')!;
+
+        expect(bar).toHaveClass(`bg-${backgroundColorVariant}`);
+        expect(bar).toHaveTextContent('50%');
+        expect(getComputedStyle(bar).getPropertyValue('--bs-progress-bar-color')).toBe('#000');
+    });
+
+    test('restores Bootstrap label defaults when switching to a dark or unstyled bar', async () => {
+        const { getByRole, rerender } = render(ProgressBar, { props: { backgroundColorVariant: 'info' } });
+        const bar = getByRole('progressbar').querySelector<HTMLElement>('.progress-bar')!;
+
+        await rerender({ backgroundColorVariant: 'dark' });
+        expect(bar).toHaveClass('bg-dark');
+        expect(bar).toHaveAttribute('data-bs-theme', 'dark');
+        expect(getComputedStyle(bar).getPropertyValue('--bs-progress-bar-color')).toBe('');
+
+        await rerender({ backgroundColorVariant: undefined });
+        expect(bar).toHaveClass('progress-bar', { exact: true });
+        expect(bar).not.toHaveAttribute('data-bs-theme');
+        expect(getComputedStyle(bar).getPropertyValue('--bs-progress-bar-color')).toBe('');
+    });
+
+    test('preserves the container height and label color override on a standalone warning bar', () => {
+        const { getByRole } = render(ProgressBar, {
+            props: {
+                backgroundColorVariant: 'warning',
+                valueNow: 40,
+                style: 'height: 10px; --bs-progress-bar-color: purple'
+            }
+        });
+
+        expect(getByRole('progressbar')).toHaveStyle({ height: '10px', '--bs-progress-bar-color': 'purple' });
+    });
+
+    test('keeps label, opacity and theme overrides on a striped stacked bar', () => {
+        const { getByRole } = render(ProgressIndeterminateTest, {
+            props: {
+                stacked: true,
+                valueNow: 40,
+                backgroundColorVariant: 'warning',
+                style: '--bs-progress-bar-color: purple',
+                barProps: { class: 'custom-bar bg-opacity-50', isStriped: true, style: 'color: navy', 'data-bs-theme': 'light' }
+            }
+        });
+        const progress = getByRole('progressbar');
+        const bar = progress.querySelector<HTMLElement>('.progress-bar')!;
+
+        expect(progress).toHaveStyle({ width: '40%', '--bs-progress-bar-color': 'purple' });
+        expect(bar).toHaveClass('bg-warning', 'custom-bar', 'bg-opacity-50', 'progress-bar-striped');
+        expect(bar).not.toHaveClass('text-bg-warning');
+        expect(getComputedStyle(bar).color).toBe('rgb(0, 0, 128)');
+        expect(bar).toHaveAttribute('data-bs-theme', 'light');
+    });
+
     test('renders with background color variant', () => {
         const { container } = render(ProgressBar, {
             props: {
