@@ -78,12 +78,11 @@ describe('Badge.svelte', () => {
         expect(badge).toHaveClass('text-bg-primary');
     });
 
-    test('ignores malformed positions instead of rendering an undefined class', () => {
-        renderBadgeWithText('Malformed Badge', { position: 'unknown' as never });
+    test.each(['unknown', 'toString', 'constructor', '__proto__'])('ignores malformed position %s', (position) => {
+        renderBadgeWithText('Malformed Badge', { position: position as never });
         const badge = screen.getByText('Malformed Badge');
 
-        expect(badge.className).not.toContain('undefined');
-        expect(badge).not.toHaveClass('position-absolute', 'translate-middle');
+        expect(badge).toHaveClass('badge text-bg-primary', { exact: true });
     });
 
     // Test for pill style
