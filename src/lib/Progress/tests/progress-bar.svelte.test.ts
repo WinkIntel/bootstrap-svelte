@@ -148,6 +148,18 @@ describe('ProgressBar.svelte', () => {
         expect(getComputedStyle(bar).getPropertyValue('--bs-progress-bar-color')).toBe('');
     });
 
+    test('preserves the container height and label color override on a standalone warning bar', () => {
+        const { getByRole } = render(ProgressBar, {
+            props: {
+                backgroundColorVariant: 'warning',
+                valueNow: 40,
+                style: 'height: 10px; --bs-progress-bar-color: purple'
+            }
+        });
+
+        expect(getByRole('progressbar')).toHaveStyle({ height: '10px', '--bs-progress-bar-color': 'purple' });
+    });
+
     test('keeps label, opacity and theme overrides on a striped stacked bar', () => {
         const { getByRole } = render(ProgressIndeterminateTest, {
             props: {
