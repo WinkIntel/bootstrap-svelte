@@ -484,7 +484,7 @@ export class DropdownMenuState {
         };
 
         const direction = this.root.direction;
-        const mapping = placementMap[direction];
+        const mapping = Object.prototype.hasOwnProperty.call(placementMap, direction) ? placementMap[direction] : undefined;
 
         if (mapping) {
             return _isRTL ? mapping.rtl : mapping.ltr;

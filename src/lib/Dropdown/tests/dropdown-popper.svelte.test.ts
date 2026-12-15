@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { createPopper } from '@popperjs/core';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DropdownMenuState } from '../dropdown.svelte.js';
 import Fixture from './dropdown-popper-test.svelte';
 vi.mock('@popperjs/core', async (importOriginal) => {
@@ -103,4 +103,39 @@ it('uses the same static positioning contract inside a navbar', async () => {
     await fireEvent.click(screen.getByTestId('toggle'));
     expect(screen.getByTestId('menu')).toHaveAttribute('data-bs-popper', 'static');
     expect(mock.mock.calls.at(-1)![2]?.modifiers).toContainEqual({ name: 'applyStyles', enabled: false });
+});
+
+// Static mode exposes Popper's placement attribute. These tests don't measure CSS layout.
+describe.each(['ltr', 'rtl'])('Popper placement in %s', (dir) => {
+    beforeEach(() => {
+        const originalDir = document.documentElement.getAttribute('dir');
+        document.documentElement.dir = dir;
+        return () => {
+            if (originalDir === null) document.documentElement.removeAttribute('dir');
+            else document.documentElement.dir = originalDir;
+        };
+    });
+
+    it.each([
+        ['dropdown', 'bottom-start', 'bottom-end'],
+        ['dropdown-center', 'bottom', 'bottom'],
+        ['dropdown-end', 'bottom-end', 'bottom-start'],
+        ['dropup', 'top-start', 'top-end'],
+        ['dropup-center', 'top', 'top'],
+        ['dropup-end', 'top-end', 'top-start'],
+        ['dropend', 'right-start', 'left-start'],
+        ['dropstart', 'left-start', 'right-start']
+    ] as const)('sets the placement for %s', async (direction, ltr, rtl) => {
+        render(Fixture, { direction, display: 'static' });
+        await fireEvent.click(screen.getByTestId('toggle'));
+        expect(screen.getByTestId('menu')).toHaveAttribute('data-popper-placement', dir === 'rtl' ? rtl : ltr);
+    });
+
+    it.each(['unknown', 'toString', 'constructor', '__proto__'])('uses the default placement for invalid direction %s', async (direction) => {
+        render(Fixture, { direction: direction as never, display: 'static' });
+        await fireEvent.click(screen.getByTestId('toggle'));
+        const expected = dir === 'rtl' ? 'bottom-end' : 'bottom-start';
+        expect(mock.mock.calls.at(-1)?.[2]?.placement).toBe(expected);
+        expect(screen.getByTestId('menu')).toHaveAttribute('data-popper-placement', expected);
+    });
 });

@@ -2,6 +2,12 @@
 
 All notable changes to Bootstrap Svelte will be documented in this file.
 
+## Unreleased
+
+### Fixed
+
+- Treat inherited names such as `toString` as unknown values ([#211](https://github.com/WinkIntel/bootstrap-svelte/issues/211)). For `Toast.Container`, unknown placements add no placement utilities. Omitting `placement` still defaults to `bottom-end`. For `Dropdown.Root`, unknown directions fall back to Popper's `bottom-start` in LTR and `bottom-end` in RTL. This adds no direction class and leaves static and navbar CSS positioning unchanged.
+
 ## 2.4.3 — 2026-12-14
 
 ### Fixed
