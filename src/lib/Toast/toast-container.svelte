@@ -29,7 +29,7 @@ Container component for multiple toasts. Properly placements toasts within the v
 - `class` (string): Optional. Additional CSS classes.
 - `elementRef` (HTMLElement): Optional. Reference to the container DOM element.
 - `id` (string): Optional. ID for the container element.
-- `placement` (ToastPlacement): Optional. Placement of the container in the viewport. Default is 'bottom-end'.
+- `placement` (ToastPlacement): Optional. Defaults to 'bottom-end' when omitted. Unknown values add no placement utility classes.
 -->
 <script lang="ts">
     import { uniqueClsx } from '$lib/common/css.js';

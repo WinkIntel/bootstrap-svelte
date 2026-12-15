@@ -13,9 +13,9 @@ export type ToastPlacement =
 /**
  * Transforms the placement type into a Bootstrap class string.
  * @param placement the placement of the toast
- * @returns the corresponding Bootstrap class string
+ * @returns Bootstrap classes for valid placements, or `undefined` for unknown placements, including inherited property names.
  */
-export const transformToastPlacement = (placement: ToastPlacement): string => {
+export const transformToastPlacement = (placement: ToastPlacement): string | undefined => {
     const placementTypeToClassMap = {
         'top-start': 'top-0 start-0',
         'top-center': 'top-0 start-50 translate-middle-x',
@@ -27,7 +27,7 @@ export const transformToastPlacement = (placement: ToastPlacement): string => {
         'bottom-center': 'bottom-0 start-50 translate-middle-x',
         'bottom-end': 'bottom-0 end-0'
     };
-    return placementTypeToClassMap[placement];
+    return Object.prototype.hasOwnProperty.call(placementTypeToClassMap, placement) ? placementTypeToClassMap[placement] : undefined;
 };
 
 /**
