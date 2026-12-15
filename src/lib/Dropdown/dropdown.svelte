@@ -19,7 +19,8 @@ Bootstrap's dropdown component provides a togglable overlay of links and actions
 ### Props
 - `autoClose` (boolean | 'inside' | 'outside'): Optional. Controls auto-closing behavior, default is true.
 - `class` (string): Optional. Additional CSS classes to apply to the dropdown.
-- `direction` (string): Optional. Direction of the dropdown menu: 'dropdown' (default), 'dropup', 'dropend', 'dropstart'.
+- `direction` (DropdownDirection): Optional. Accepts 'dropdown' (default), 'dropdown-center', 'dropdown-end', 'dropup', 'dropup-center', 'dropup-end', 'dropend', or 'dropstart'.
+  For unknown strings, Popper uses `bottom-start` in LTR and `bottom-end` in RTL. The root adds no direction class, so static and navbar menus may lack the CSS positioning needed to anchor them to the toggle.
 - `display` (string): Optional. Display mode of the dropdown: 'dynamic' (default), 'static'.
 - `elementRef` (HTMLElement): Optional. Reference to the dropdown DOM element.
 - `id` (string): Optional. Unique identifier for the dropdown, default is `dropdown-{uid}`.
