@@ -2,6 +2,12 @@
 
 All notable changes to Bootstrap Svelte will be documented in this file.
 
+## Unreleased
+
+### Fixed
+
+- Treat inherited names such as `toString` as unknown values for `Toast.Container` placement and `Dropdown.Root` direction ([#211](https://github.com/WinkIntel/bootstrap-svelte/issues/211)).
+
 ## 1.3.3 — 2026-12-14
 
 ### Fixed

@@ -3,6 +3,10 @@ import { transformToastPlacement, type ToastPlacement } from './types.js';
 
 describe('Toast types', () => {
     describe('transformToastPlacement', () => {
+        it.each(['toString', 'constructor', '__proto__'])('returns undefined for inherited key %s', (placement) => {
+            expect(transformToastPlacement(placement as ToastPlacement)).toBeUndefined();
+        });
+
         it('should return the correct class for top-start position', () => {
             const position: ToastPlacement = 'top-start';
             expect(transformToastPlacement(position)).toBe('top-0 start-0');
