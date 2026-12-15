@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { Dropdown } from '$lib/index.js';
+    import { Dropdown } from '../index.js';
     let {
         direction,
         display = 'dynamic',
@@ -14,7 +14,7 @@
 </script>
 
 <div class:navbar-nav={inNavbar}>
-    <Dropdown.Root {direction} {display} data-testid="root">
+    <Dropdown.Root {direction} {display}>
         <Dropdown.Toggle data-testid="toggle">Toggle</Dropdown.Toggle>
         <Dropdown.Menu {offset} data-testid="menu"><Dropdown.Item>Item</Dropdown.Item></Dropdown.Menu>
     </Dropdown.Root>

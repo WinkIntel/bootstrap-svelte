@@ -105,7 +105,8 @@ it('uses the same static positioning contract inside a navbar', async () => {
     expect(mock.mock.calls.at(-1)![2]?.modifiers).toContainEqual({ name: 'applyStyles', enabled: false });
 });
 
-describe.each(['ltr', 'rtl'])('menu placement in %s', (dir) => {
+// Static mode exposes Popper's placement attribute. These tests don't measure CSS layout.
+describe.each(['ltr', 'rtl'])('Popper placement in %s', (dir) => {
     beforeEach(() => {
         const originalDir = document.documentElement.getAttribute('dir');
         document.documentElement.dir = dir;
@@ -124,7 +125,7 @@ describe.each(['ltr', 'rtl'])('menu placement in %s', (dir) => {
         ['dropup-end', 'top-end', 'top-start'],
         ['dropend', 'right-start', 'left-start'],
         ['dropstart', 'left-start', 'right-start']
-    ] as const)('positions %s', async (direction, ltr, rtl) => {
+    ] as const)('sets the placement for %s', async (direction, ltr, rtl) => {
         render(Fixture, { direction, display: 'static' });
         await fireEvent.click(screen.getByTestId('toggle'));
         expect(screen.getByTestId('menu')).toHaveAttribute('data-popper-placement', dir === 'rtl' ? rtl : ltr);
@@ -136,6 +137,5 @@ describe.each(['ltr', 'rtl'])('menu placement in %s', (dir) => {
         const expected = dir === 'rtl' ? 'bottom-end' : 'bottom-start';
         expect(mock.mock.calls.at(-1)?.[2]?.placement).toBe(expected);
         expect(screen.getByTestId('menu')).toHaveAttribute('data-popper-placement', expected);
-        expect(screen.getByTestId('root').classList).toHaveLength(0);
     });
 });

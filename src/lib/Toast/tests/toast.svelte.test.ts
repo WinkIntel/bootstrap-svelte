@@ -1,6 +1,6 @@
-import { Toast } from '$lib/index.js';
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
+import { Toast } from '../index.js';
 import ToastBasicTest from './toast-basic-test.svelte';
 
 describe('Toast Component', () => {
