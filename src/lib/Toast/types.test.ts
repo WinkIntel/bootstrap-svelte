@@ -1,15 +1,19 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 import { transformToastPlacement, type ToastPlacement } from './types.js';
 
 describe('Toast types', () => {
     describe('transformToastPlacement', () => {
-        it.each(['toString', 'constructor', '__proto__'])('returns undefined for inherited key %s', (placement) => {
-            expect(transformToastPlacement(placement as ToastPlacement)).toBeUndefined();
+        it.each(['unknown', 'toString', 'constructor', '__proto__'])('returns undefined for invalid placement %s', (placement) => {
+            const result = transformToastPlacement(placement);
+            expectTypeOf(result).toEqualTypeOf<string | undefined>();
+            expect(result).toBeUndefined();
         });
 
         it('should return the correct class for top-start position', () => {
             const position: ToastPlacement = 'top-start';
-            expect(transformToastPlacement(position)).toBe('top-0 start-0');
+            const result = transformToastPlacement(position);
+            expectTypeOf(result).toEqualTypeOf<string>();
+            expect(result).toBe('top-0 start-0');
         });
 
         it('should return the correct class for top-center position', () => {

@@ -1041,11 +1041,13 @@
                     </tr>
                     <tr>
                         <td><code>direction</code></td>
-                        <td><code>string</code></td>
+                        <td><code>DropdownDirection</code></td>
                         <td><code>'dropdown'</code></td>
-                        <td
-                            >Controls the direction where the dropdown menu expands. Values: 'dropdown', 'dropdown-center', 'dropdown-end', 'dropup',
-                            'dropup-center', 'dropup-end', 'dropend', 'dropstart'</td>
+                        <td>
+                            Accepts 'dropdown', 'dropdown-center', 'dropdown-end', 'dropup', 'dropup-center', 'dropup-end', 'dropend', or 'dropstart'.
+                            For unknown strings, Popper uses <code>bottom-start</code> in LTR and <code>bottom-end</code> in RTL. The root adds no direction
+                            class, so static and navbar menus may lack the CSS positioning needed to anchor them to the toggle.
+                        </td>
                     </tr>
                     <tr>
                         <td><code>display</code></td>
