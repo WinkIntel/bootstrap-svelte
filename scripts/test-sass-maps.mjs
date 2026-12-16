@@ -8,12 +8,12 @@ import { compileString } from 'sass';
 // Independent TS programs share one clean install of the tarball. Never include two augmentations together.
 export async function testSassMaps(directory, run) {
     cpSync(new URL('./sass-maps/', import.meta.url), join(directory, 'maps'), { recursive: true });
-    for (const mode of ['stock', 'add', 'replace', 'mixed', 'invalid']) {
+    for (const mode of ['stock', 'add', 'replace', 'mixed', 'invalid', 'invalid-breakpoint']) {
         const folder = `maps/${mode}`;
         const config = `tsconfig.${mode}.json`;
         writeFileSync(join(directory, config), JSON.stringify({ extends: './tsconfig.json', include: [folder + '/**/*'] }));
         run(['exec', '--', 'svelte-check', '--tsconfig', config]);
-        if (mode === 'mixed' || mode === 'invalid') continue;
+        if (mode === 'mixed' || mode.startsWith('invalid')) continue;
 
         writeFileSync(
             join(directory, folder, 'render.js'),
@@ -35,7 +35,13 @@ export const html = render(App).body;`
             const present = expected.includes(name);
             assert.equal(classes.has(name), present, `${mode} Bootstrap selector .${name}`);
             assert.equal(!!markup.querySelector('.' + name), present, `${mode} .${name} in ${html}`);
+            if (present && name.startsWith('modal-fullscreen-')) {
+                const maxWidth = { stock: 575.98, add: 1599.98, replace: 939.98 }[mode];
+                const rule = rules.find((rule) => rule.selectorText === '.' + name);
+                assert.equal(rule?.parentRule?.conditionText, `(max-width: ${maxWidth}px)`, name);
+            }
         }
+        if (mode !== 'add') assert.equal(markup.querySelector('#zero')?.className, 'modal-dialog', mode);
         if (mode !== 'stock') checkColorVariables(rules, mode === 'add' ? 'brand' : 'ocean');
         if (mode === 'add') {
             for (const selector of [

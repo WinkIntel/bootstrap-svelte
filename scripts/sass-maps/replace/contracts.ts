@@ -11,6 +11,7 @@ import type {
     BorderColorVariant,
     TextColorVariant,
     TextEmphasisColorVariant,
+    Spacer,
     ZeroToFive,
     Modal
 } from '@winkintel/bootstrap-svelte';
@@ -52,4 +53,8 @@ const size: ColRootProps = { sizing: 9 };
 // @ts-expect-error Offsets stop before the column count
 const offset: ColRootProps = { offset: 8 };
 // @ts-expect-error Removed spacer
-const space: ZeroToFive = 5;
+const space: Spacer = 5;
+const order: ZeroToFive = 3;
+const ordered: ColRootProps = { order };
+// @ts-expect-error Spacer names are not numeric order values.
+const badOrder: ZeroToFive = 'roomy';

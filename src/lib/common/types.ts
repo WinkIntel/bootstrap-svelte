@@ -39,8 +39,17 @@ type InvalidKey<K> = K extends string | number
 type InvalidSpacerNumber<N extends number> = `${N}` extends `-${string}` ? N : `${N}` extends `${bigint}` ? never : N;
 type LiteralKeys<K, Kind extends string | number> = [K] extends [Kind] ? ([InvalidKey<K>] extends [never] ? K : never) : never;
 
+// Match the runtime layout's /^[\w-]+$/ after LiteralKeys excludes empty and open keys.
+type BreakpointCharacters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-';
+type InvalidBreakpoint<K> = K extends `${infer Char}${infer Rest}`
+    ? BreakpointCharacters extends `${string}${Char}${string}`
+        ? InvalidBreakpoint<Rest>
+        : K
+    : never;
+type BreakpointKeys = LiteralKeys<Resolve<'gridBreakpoints', DefaultGridBreakpoint>, string>;
+
 export type BaseColorVariant = LiteralKeys<Resolve<'themeColors', DefaultThemeColor>, string>;
-export type BaseBreakpoint = LiteralKeys<Resolve<'gridBreakpoints', DefaultGridBreakpoint>, string>;
+export type BaseBreakpoint = [InvalidBreakpoint<BreakpointKeys>] extends [never] ? BreakpointKeys : never;
 export type Spacer = LiteralKeys<Resolve<'spacers', DefaultSpacer>, string | number>;
 
 /** A single positive integer up to 64. Stop even for malformed or excessively large overrides. */
@@ -55,14 +64,14 @@ export type GridOffset = ColumnIndexes<Resolve<'gridColumns', DefaultGridColumns
 export type GridColumns = [GridOffset] extends [never] ? never : Resolve<'gridColumns', DefaultGridColumns>;
 export type GridSize = Exclude<GridOffset, 0> | GridColumns;
 
-/** Historical names follow their corresponding Sass settings. */
-export type ZeroToFive = Spacer;
+/** Historical grid aliases follow $grid-columns. */
 export type OneToTwelve = GridSize;
 export type ZeroToEleven = GridOffset;
 
 /** $grid-row-columns and the order utilities are independent of $grid-columns and $spacers. */
 export type OneToSix = 1 | 2 | 3 | 4 | 5 | 6;
-export type ColOrderValue = 0 | 1 | 2 | 3 | 4 | 5 | FirstOrLast;
+export type ZeroToFive = 0 | 1 | 2 | 3 | 4 | 5;
+export type ColOrderValue = ZeroToFive | FirstOrLast;
 export type BreakpointMap<T> = [BaseBreakpoint] extends [never] ? never : Partial<Record<BaseBreakpoint, T>>;
 
 export type BackgroundColorVariant =

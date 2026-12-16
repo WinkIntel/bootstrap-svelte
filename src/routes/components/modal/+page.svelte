@@ -305,6 +305,7 @@
 
 <!-- Other fullscreen options -->
 <!-- fullscreenOnBreakpoint="always" - Always fullscreen on all screens -->
+<!-- fullscreenOnBreakpoint="xs" - No fullscreen class at the zero breakpoint -->
 <!-- fullscreenOnBreakpoint="sm" - Fullscreen below sm breakpoint -->
 <!-- fullscreenOnBreakpoint="md" - Fullscreen below md breakpoint -->
 <!-- fullscreenOnBreakpoint="xl" - Fullscreen below xl breakpoint -->
@@ -709,6 +710,7 @@
         </p>
         <ul>
             <li><code>"always"</code> - Always fullscreen on all screens</li>
+            <li><code>"xs"</code> - Normal dialog size. The zero breakpoint adds no fullscreen class, even if renamed.</li>
             <li><code>"sm"</code> - Fullscreen below sm breakpoint</li>
             <li><code>"md"</code> - Fullscreen below md breakpoint</li>
             <li><code>"lg"</code> - Fullscreen below lg breakpoint</li>
@@ -889,9 +891,11 @@
                         </tr>
                         <tr>
                             <td><code>fullscreenOnBreakpoint</code></td>
-                            <td><code>'always' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl'</code></td>
+                            <td><code>'always' | BaseBreakpoint</code></td>
                             <td>-</td>
-                            <td>Makes the modal fullscreen below the specified breakpoint.</td>
+                            <td
+                                >Fullscreen below the breakpoint’s minimum width. Zero (<code>xs</code> by default) keeps the normal size. Use
+                                <code>always</code> for every width.</td>
                         </tr>
                         <tr>
                             <td><code>id</code></td>

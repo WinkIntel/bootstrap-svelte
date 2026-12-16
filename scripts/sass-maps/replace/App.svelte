@@ -33,4 +33,6 @@
 <Nav.Root verticalBreakpoint="phone" role="tablist" />
 <Navbar.Root expandOnBreakpoint="phone" />
 <Table.Root colorVariant="primary" isResponsive responsiveProps={{ breakpoint: 'phone' }} />
-<Modal.Dialog fullscreenOnBreakpoint="phone" />
+<Modal.Dialog id="zero" fullscreenOnBreakpoint="phone" />
+<Modal.Dialog fullscreenOnBreakpoint="wide" />
+<Modal.Dialog fullscreenOnBreakpoint="always" />

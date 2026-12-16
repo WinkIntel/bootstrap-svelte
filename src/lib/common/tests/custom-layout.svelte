@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { Col, Nav, Navbar, Offcanvas, Row, setBootstrapLayout, type BootstrapLayout, type BaseBreakpoint } from '$lib/index.js';
+    import { Col, Modal, Nav, Navbar, Offcanvas, Row, setBootstrapLayout, type BootstrapLayout, type BaseBreakpoint } from '$lib/index.js';
 
     // Simulate JS callers. The packed fixtures cover the augmented TypeScript contract.
     let { layout }: { layout: unknown } = $props();
@@ -17,3 +17,5 @@
 <Row cols={{ [wide]: 6, [phone]: 2, toString: 2 } as never}>
     <Col sizing={{ [wide]: 16, [phone]: 8, unknown: 1 } as never} offset={{ [wide]: 15 }} order={{ [phone]: 5, [wide]: 6 }} />
 </Row>
+<Modal.Dialog fullscreenOnBreakpoint={phone} data-testid="phone-dialog" />
+<Modal.Dialog fullscreenOnBreakpoint={wide} data-testid="wide-dialog" />

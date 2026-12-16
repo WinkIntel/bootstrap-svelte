@@ -20,7 +20,8 @@
         "navbar-expand",
         "table-primary",
         "table-responsive",
-        "modal-fullscreen"
+        "modal-fullscreen",
+        "modal-fullscreen-wide-down"
     ],
     "absent": [
         "btn-primary",

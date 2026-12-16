@@ -9,7 +9,9 @@
         "p-5",
         "col-12",
         "offset-11",
-        "order-5"
+        "order-5",
+        "modal-fullscreen",
+        "modal-fullscreen-sm-down"
     ],
-    "absent": ["btn-brand", "btn-outline-brand", "col-13", "offset-12", "p-8", "row-cols-3xl-6"]
+    "absent": ["btn-brand", "btn-outline-brand", "col-13", "offset-12", "p-8", "row-cols-3xl-6", "modal-fullscreen-xs-down"]
 }

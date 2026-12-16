@@ -29,6 +29,7 @@ Dialog component that wraps the modal content.
 ```
 
 #### Fullscreen
+A breakpoint applies below its minimum width. The zero key (`xs` by default) adds no fullscreen class.
 ```svelte
 <Modal.Dialog fullscreenOnBreakpoint="always">...</Modal.Dialog>
 <Modal.Dialog fullscreenOnBreakpoint="sm">...</Modal.Dialog>
@@ -42,7 +43,7 @@ Dialog component that wraps the modal content.
 - `children` (slot): Content to display inside the dialog.
 - `class` (string): Optional. Additional CSS classes.
 - `elementRef` (HTMLElement): Optional. Reference to the dialog DOM element.
-- `fullscreenOnBreakpoint` (string): Optional. Makes the modal fullscreen at a breakpoint ('always', 'sm', 'md', 'lg', 'xl', 'xxl').
+- `fullscreenOnBreakpoint` ('always' | BaseBreakpoint): Optional. Fullscreen at all widths for 'always', below a positive minimum, or unchanged for the zero key ('xs' by default).
 - `id` (string): Optional. ID for the dialog element.
 - `isScrollable` (boolean): Optional. Makes the modal body scrollable.
 - `isVerticallyCentered` (boolean): Optional. Centers the modal vertically.
@@ -68,7 +69,6 @@ Dialog component that wraps the modal content.
         ...restOfProps
     }: Modal.DialogProps = $props();
     const layout = getLayout();
-    const alwaysFullscreen = $derived(fullscreenOnBreakpoint === 'always' || fullscreenOnBreakpoint === layout().zero);
 
     let classes: string = $derived(
         uniqueClsx(
@@ -77,8 +77,9 @@ Dialog component that wraps the modal content.
                 [`modal-${size}`]: !!size,
                 'modal-dialog-scrollable': isScrollable,
                 'modal-dialog-centered': isVerticallyCentered,
-                'modal-fullscreen': alwaysFullscreen,
-                [`modal-fullscreen-${fullscreenOnBreakpoint}-down`]: fullscreenOnBreakpoint && !alwaysFullscreen
+                'modal-fullscreen': fullscreenOnBreakpoint === 'always',
+                [`modal-fullscreen-${fullscreenOnBreakpoint}-down`]:
+                    fullscreenOnBreakpoint && fullscreenOnBreakpoint !== 'always' && fullscreenOnBreakpoint !== layout().zero
             },
             classValues
         )

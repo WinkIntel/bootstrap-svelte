@@ -94,6 +94,10 @@ declare module '@winkintel/bootstrap-svelte' {
             Augment <code>TypeOverrides</code> once at the package root in a file your app includes, such as <code>src/app.d.ts</code>. Each property
             gives the final set of keys or column count for the whole TypeScript program. Omitted properties keep their defaults.
         </p>
+        <p>
+            The <code>.d.ts</code> file must be a module. Keep a top-level <code>import type</code> as shown below or add
+            <code>export &#123;&#125;;</code> when replacing keys without imports. Otherwise the declaration can hide the package’s named exports.
+        </p>
         <SyntaxHighlighter code={typeOverridesCode} label="TypeScript declarations for custom Bootstrap maps" language="javascript" />
         <p class="mt-3">
             Extend a map with a union of its default type and new keys. To replace it, list only the final keys, as in
@@ -112,6 +116,17 @@ declare module '@winkintel/bootstrap-svelte' {
         </p>
         <SyntaxHighlighter code={layoutCode} label="Svelte grid with custom breakpoints, columns, spacing and color" />
 
+        <p class="mt-3">
+            Initialize the getter’s inputs first. Setup validates the layout immediately, even during server rendering. Descendants share the result
+            and read it again after reactive changes. Invalid settings throw a <code>RangeError</code>.
+        </p>
+        <p>
+            Without the map, <code>Col</code> and <code>Row</code> skip unknown keys. An unknown breakpoint keeps <code>Navbar.Root</code> expanded
+            and acts like an omitted breakpoint on <code>Offcanvas.Root</code>. <code>Container</code>, <code>Nav.Root</code>,
+            <code>ListGroup.Root</code>, responsive <code>Table.Root</code> and <code>Modal.Dialog</code> can emit classes such as
+            <code>container-3xl</code> directly, but need the map to recognize a renamed zero key.
+        </p>
+
         <h3 class="h5 mt-4">Limits and caveats</h3>
         <ul>
             <li>
@@ -119,17 +134,26 @@ declare module '@winkintel/bootstrap-svelte' {
                 makes the affected type <code>never</code>. Use <code>Spacer</code> to check utility strings because <code>class</code> accepts any string.
             </li>
             <li>
-                Use letters, digits, underscores and hyphens in breakpoint names. Give Sass distinct, ascending widths starting at zero. The zero
-                breakpoint produces base classes like <code>col-8</code> even if you rename <code>xs</code>. Offcanvas requires a positive minimum.
+                Use ASCII letters, digits, underscores and hyphens in breakpoint names. Give Sass distinct, ascending widths starting at zero. The
+                zero breakpoint produces base classes like <code>col-8</code> even if you rename <code>xs</code>. Offcanvas requires a positive
+                minimum. For <code>Modal.Dialog</code>, zero adds no fullscreen class. Use <code>fullscreenOnBreakpoint="always"</code> for all widths.
             </li>
             <li>
                 Use one integer literal from 1 to 64 for <code>gridColumns</code>. With 16 columns, sizes run from 1 to 16 and offsets from 0 to 15.
                 Row counts stay at 1–6 or <code>auto</code> and order at 0–5, <code>first</code> or <code>last</code>.
             </li>
             <li>
-                Alert and ListGroup need the three companion color maps shown above. For dark mode, configure their <code>-dark</code> counterparts
-                too. If you remove <code>primary</code>, give Alert and Badge an explicit variant or <code>none</code>. Table variants, subtle
-                utilities and emphasis utilities use separate maps.
+                Alert and ListGroup need the three companion color maps shown above. For dark mode, configure their <code>-dark</code> counterparts too.
+                Table variants, subtle utilities and emphasis utilities use separate maps.
+            </li>
+            <li>
+                Alert and Badge detect only stock colors in <code>class</code>. For a custom color, use <code>colorVariant="brand"</code> on Alert or
+                <code>colorVariant="text-bg-brand"</code>
+                on Badge. To supply your own class, pair it with <code>colorVariant="none"</code>
+                to suppress the default color.
+            </li>
+            <li>
+                If you remove <code>primary</code>, give Alert and Badge an explicit variant or <code>none</code>. Both still default to primary.
             </li>
         </ul>
         <p>
