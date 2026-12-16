@@ -93,6 +93,7 @@ A component to render a Bootstrap table.
 - `verticalAlign` (string): Optional. Vertical alignment for table cells. Options: 'top', 'middle', 'bottom'. Default is undefined.
 -->
 <script lang="ts">
+    import { getLayout } from '$lib/common/layout.svelte.js';
     import { uniqueClsx } from '$lib/common/index.js';
     import type { Table as TableTypes } from './index.js';
     import { initTableRootState, TableRootState } from './table.svelte.js';
@@ -117,6 +118,7 @@ A component to render a Bootstrap table.
         verticalAlign,
         ...restOfProps
     }: TableTypes.RootProps = $props();
+    const layout = getLayout();
 
     let containerClassValues: TableTypes.ContainerProps['class'] = $derived(containerProps.class);
     let restOfContainerProps: Omit<TableTypes.ContainerProps, 'class'> = $derived.by(() => {
@@ -132,7 +134,7 @@ A component to render a Bootstrap table.
 
     const _rootState: TableRootState = initTableRootState({});
 
-    let hasResponsiveBreakpoint: boolean = $derived(!!breakpoint && breakpoint !== 'xs');
+    let hasResponsiveBreakpoint: boolean = $derived(!!breakpoint && breakpoint !== layout().zero);
     let classes: string = $derived(
         uniqueClsx(
             'table',

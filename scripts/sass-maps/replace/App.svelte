@@ -1,0 +1,36 @@
+<script lang="ts">
+    import {
+        Alert,
+        Badge,
+        Button,
+        Col,
+        Container,
+        ListGroup,
+        Modal,
+        Nav,
+        Navbar,
+        Row,
+        Table,
+        setBootstrapLayout,
+        type Spacer
+    } from '@winkintel/bootstrap-svelte';
+
+    setBootstrapLayout(() => ({ gridColumns: 8, gridBreakpoints: { wide: 940, phone: 0 } }));
+    const gap: `gap-${Spacer}` = 'gap-roomy';
+</script>
+
+<Button colorVariant="outline-ocean" />
+<Button colorVariant="link" />
+<Alert colorVariant="ocean" />
+<Badge colorVariant="bg-primary-subtle" />
+<Badge colorVariant="none" />
+<Container breakpoint="phone" class={gap}>
+    <Row cols={{ wide: 6, phone: 'auto' }}>
+        <Col sizing={{ wide: '*', phone: 8 }} offset={{ phone: 7, wide: 0 }} order={{ wide: 'last', phone: 5 }} />
+    </Row>
+</Container>
+<ListGroup.Root horizontalOnBreakpoint="phone"><ListGroup.Item colorVariant="ocean" /></ListGroup.Root>
+<Nav.Root verticalBreakpoint="phone" role="tablist" />
+<Navbar.Root expandOnBreakpoint="phone" />
+<Table.Root colorVariant="primary" isResponsive responsiveProps={{ breakpoint: 'phone' }} />
+<Modal.Dialog fullscreenOnBreakpoint="phone" />

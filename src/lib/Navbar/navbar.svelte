@@ -96,7 +96,7 @@ Root navigation bar component that provides responsive navigation header functio
         class: classValues,
         colorVariant,
         elementRef = $bindable(null),
-        expandOnBreakpoint = 'xs',
+        expandOnBreakpoint,
         id = `navbar-${uid}`,
         placement,
         ...restOfProps
@@ -115,8 +115,8 @@ Root navigation bar component that provides responsive navigation header functio
         uniqueClsx(
             'navbar',
             {
-                'navbar-expand': rootState.expandOnBreakpoint === 'xs',
-                [`navbar-expand-${rootState.expandOnBreakpoint}`]: !!rootState.expandOnBreakpoint && rootState.expandOnBreakpoint !== 'xs'
+                'navbar-expand': rootState.alwaysExpanded,
+                [`navbar-expand-${rootState.expandOnBreakpoint}`]: !!rootState.expandOnBreakpoint && !rootState.alwaysExpanded
             },
             {
                 'fixed-top': placement === 'fixed-top',

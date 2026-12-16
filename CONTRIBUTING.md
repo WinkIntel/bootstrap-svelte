@@ -41,7 +41,10 @@ check fail. No additional branch-protection check name is needed.
 `pnpm test:svelte-consumer` is a POSIX repository check (macOS/Linux, or WSL on
 Windows) requiring `npm` and `tar`. It refreshes `dist` through `prepack`, packs with
 scripts disabled, then installs and checks a clean consumer on the exact declared
-Svelte minimum. Its direct tool versions come from the installed repository
+Svelte minimum. The fixtures in `scripts/sass-maps` use separate TypeScript programs
+to isolate module augmentations. They compare server-rendered markup with CSS
+compiled from Bootstrap 5.3.9 and check the Alert and ListGroup color variables.
+Its direct tool versions come from the installed repository
 toolchain; use the frozen lockfile first. Registry transitive resolution is still
 part of this clean-install check. Install, type-check and build diagnostics are
 streamed on failure. This tooling constraint does not restrict library consumers'

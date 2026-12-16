@@ -4,11 +4,13 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { testSassMaps } from './test-sass-maps.mjs';
 import { svelteMinimum } from './svelte-minimum.mjs';
 
 // Test the packed library with its declared minimum, independently of workspace resolution.
 const root = fileURLToPath(new URL('../', import.meta.url));
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+const bootstrap = '5.3.9';
 const minimum = svelteMinimum(pkg.peerDependencies.svelte);
 assert.notEqual(process.platform, 'win32', 'This repository check requires POSIX npm and tar; use WSL on Windows');
 const toolchain = Object.fromEntries(
@@ -38,7 +40,7 @@ try {
         JSON.stringify({
             private: true,
             type: 'module',
-            dependencies: { [pkg.name]: `file:${tarball}`, svelte: minimum },
+            dependencies: { [pkg.name]: `file:${tarball}`, svelte: minimum, bootstrap },
             devDependencies: toolchain
         })
     );
@@ -161,7 +163,9 @@ let id = $state<string | null | undefined>('invalid');
     rmSync(join(directory, 'src/InvalidBindings.svelte'));
     console.log('Packed consumer rejected all five invalid binding contracts');
     run(['exec', '--', 'vite', 'build']);
-    console.log(`Packed consumer passed: ${pkg.name}@${pkg.version}, Svelte ${minimum}`);
+    assert.equal(JSON.parse(readFileSync(join(directory, 'node_modules/bootstrap/package.json'), 'utf8')).version, bootstrap);
+    await testSassMaps(directory, run);
+    console.log(`Packed consumer passed: ${pkg.name}@${pkg.version}, Svelte ${minimum}, Bootstrap ${bootstrap}`);
 } finally {
     rmSync(directory, { recursive: true, force: true });
 }

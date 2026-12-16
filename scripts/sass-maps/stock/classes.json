@@ -1,0 +1,15 @@
+{
+    "expected": [
+        "btn-primary",
+        "btn-outline-dark",
+        "btn-link",
+        "alert-primary",
+        "text-bg-primary",
+        "row-cols-xxl-6",
+        "p-5",
+        "col-12",
+        "offset-11",
+        "order-5"
+    ],
+    "absent": ["btn-brand", "btn-outline-brand", "col-13", "offset-12", "p-8", "row-cols-3xl-6"]
+}

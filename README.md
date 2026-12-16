@@ -88,6 +88,8 @@ Or use Bootstrap SCSS from your app stylesheet/build pipeline:
 @import 'bootstrap/scss/bootstrap';
 ```
 
+For custom colors, breakpoints, spacing or column counts, see [Custom Bootstrap Sass maps](#custom-bootstrap-sass-maps).
+
 ## Quick start
 
 ```svelte
@@ -260,6 +262,75 @@ Public types can be imported from the package:
 ```typescript
 import type { ButtonRootProps } from '@winkintel/bootstrap-svelte';
 ```
+
+### Custom Bootstrap Sass maps
+
+Stock Bootstrap needs no configuration or migration. If you compile your own CSS, keep the Sass values, TypeScript keys and runtime layout in sync. For example, this Bootstrap 5.3.9 build adds a color, a breakpoint and a spacer, and uses a 16-column grid.
+
+```scss
+@import 'bootstrap/scss/functions';
+@import 'bootstrap/scss/variables';
+
+$theme-colors: map-merge($theme-colors, ('brand': #663399));
+$grid-breakpoints: map-merge($grid-breakpoints, ('3xl': 1600px));
+$container-max-widths: map-merge($container-max-widths, ('3xl': 1520px));
+$spacers: map-merge($spacers, (8: 4rem));
+$grid-columns: 16;
+
+// Alert and ListGroup read three additional CSS variables per color.
+@import 'bootstrap/scss/variables-dark';
+@import 'bootstrap/scss/maps';
+$theme-colors-text: map-merge($theme-colors-text, ('brand': #241438));
+$theme-colors-bg-subtle: map-merge($theme-colors-bg-subtle, ('brand': #eee8ff));
+$theme-colors-border-subtle: map-merge($theme-colors-border-subtle, ('brand': #c9b7ef));
+
+@import 'bootstrap/scss/bootstrap';
+```
+
+Load your compiled stylesheet in place of stock Bootstrap CSS. In a declaration file included by your app, such as `src/app.d.ts`, augment the package root once. Each property gives the **final set of keys** or the **final column count**. Omitted properties keep their defaults.
+
+```ts
+import type { DefaultThemeColor, DefaultGridBreakpoint, DefaultSpacer } from '@winkintel/bootstrap-svelte';
+
+declare module '@winkintel/bootstrap-svelte' {
+    interface TypeOverrides {
+        themeColors: DefaultThemeColor | 'brand';
+        gridBreakpoints: DefaultGridBreakpoint | '3xl';
+        spacers: DefaultSpacer | 8;
+        gridColumns: 16;
+    }
+}
+```
+
+To replace a map, list just its keys, for example `themeColors: 'ocean' | 'dark'` or `spacers: 2 | 'roomy'`. To remove keys, use `Exclude<DefaultGridBreakpoint, 'xxl'>` or `Exclude<DefaultSpacer, 5>`. You can combine removal and addition with `Exclude<DefaultThemeColor, 'light' | 'dark'> | 'brand'`. Make the corresponding changes in Sass before importing its maps.
+
+TypeScript erases the declaration. For custom grid settings, call `setBootstrapLayout` in a parent component during initialization. Supply the complete breakpoint map in pixels whenever the names or widths change, and the column count whenever it changes. Color and spacer changes alone need no runtime setup.
+
+```svelte
+<script lang="ts">
+    import { Button, Col, Row, setBootstrapLayout, type Spacer } from '@winkintel/bootstrap-svelte';
+
+    setBootstrapLayout(() => ({
+        gridBreakpoints: { xs: 0, sm: 576, md: 768, lg: 992, xl: 1200, xxl: 1400, '3xl': 1600 },
+        gridColumns: 16
+    }));
+
+    const padding: `p-${Spacer}` = 'p-8';
+</script>
+
+<Row cols={{ xs: 1, '3xl': 2 }} class={padding}>
+    <Col sizing={{ xs: 16, '3xl': 8 }} offset={{ '3xl': 1 }}>
+        <Button colorVariant="outline-brand">Save</Button>
+    </Col>
+</Row>
+```
+
+The getter can read reactive state. Settings apply to descendants through Svelte context, including during server rendering. Each call starts from stock defaults. Module augmentation applies to the whole TypeScript program.
+
+- **Keys** — Use literal strings suitable for Bootstrap class suffixes. Spacer keys can also be nonnegative integer literals. Use `Spacer` in template literal types for utilities such as `gap-${Spacer}` or `p-${Spacer}`. Ordinary `class` props remain open. Broad primitives and invalid override shapes resolve to `never` for the affected type. TypeScript cannot check your stylesheet.
+- **Grid** — Supply one integer literal from 1 to 64 (default `DefaultGridColumns` is 12). The cap bounds TypeScript tuple expansion. `GridSize` spans 1 through the count and `GridOffset` spans 0 through one less. The historical aliases `OneToTwelve`, `ZeroToEleven` and `ZeroToFive` follow `GridSize`, `GridOffset` and `Spacer`. Bootstrap omits the redundant base `.offset-0` rule. Use a responsive zero to reset an earlier offset. Row counts remain 1–6 or `auto` under `$grid-row-columns`. Order remains 0–5, `first` or `last` under Bootstrap's order utilities.
+- **Breakpoints** — Use letters, digits, underscores and hyphens. Give Sass ascending, distinct, nonnegative widths starting at zero. The runtime finds the zero key by value, so `{ phone: 0, wide: 940 }` produces `col-8` for `phone: 8`. Invalid widths or column counts throw a `RangeError`. Keep `$container-max-widths` aligned for responsive containers. Navbar and Offcanvas use the configured minima for media queries. Offcanvas supports only positive minima. Its type excludes stock `xs`, and a renamed zero key behaves like omission at runtime. The numeric `BreakpointEnum`, `BreakpointListener` and its query table retain their stock meanings.
+- **Colors** — `BaseColorVariant` drives theme modifiers, including solid and outline buttons, and the theme portion of background, border, text and text-background utilities. Button `link` and Alert/Badge `none` retain their special meanings. When removing `primary`, pass an explicit variant or `none` to Alert and Badge because their fallback and class detection assume stock colors. Check contrast for custom Navbar and ProgressBar fills. For dark mode, also configure the three corresponding `-dark` maps. Subtle and emphasis utility classes have separate utility maps. Table row, cell and table colors follow Bootstrap's independent `$table-variants` defaults, while table borders use `BorderColorVariant`. Use `class` for independent custom utilities and table variants.
 
 ## Browser support
 

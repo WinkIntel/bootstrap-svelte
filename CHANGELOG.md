@@ -2,6 +2,16 @@
 
 All notable changes to Bootstrap Svelte will be documented in this file.
 
+## Unreleased
+
+### Added
+
+- Configure Bootstrap Sass theme colors, grid breakpoints, spacers and column counts with the package-root `TypeOverrides` interface ([#202](https://github.com/WinkIntel/bootstrap-svelte/issues/202)). `setBootstrapLayout` supplies custom breakpoint widths and grid limits to descendants. Stock applications need no configuration. See [Custom Bootstrap Sass maps](./README.md#custom-bootstrap-sass-maps).
+
+### Fixed
+
+- `Modal.Dialog` now uses Bootstrap's unsuffixed `modal-fullscreen` class for the zero-width breakpoint, including stock `xs`.
+
 ## 2.4.4 — 2026-12-15
 
 ### Fixed

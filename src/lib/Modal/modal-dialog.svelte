@@ -49,6 +49,7 @@ Dialog component that wraps the modal content.
 - `size` (string): Optional. Size of the modal ('sm', 'lg', 'xl', 'xxl'). XXL styling requires Bootstrap 5.3.9 or later in the 5.x series. Earlier 5.3 versions use the default dialog width.
 -->
 <script lang="ts">
+    import { getLayout } from '$lib/common/layout.svelte.js';
     import { uniqueClsx } from '$lib/common/css.js';
     import type { Modal } from './index.js';
 
@@ -66,6 +67,8 @@ Dialog component that wraps the modal content.
         size,
         ...restOfProps
     }: Modal.DialogProps = $props();
+    const layout = getLayout();
+    const alwaysFullscreen = $derived(fullscreenOnBreakpoint === 'always' || fullscreenOnBreakpoint === layout().zero);
 
     let classes: string = $derived(
         uniqueClsx(
@@ -74,8 +77,8 @@ Dialog component that wraps the modal content.
                 [`modal-${size}`]: !!size,
                 'modal-dialog-scrollable': isScrollable,
                 'modal-dialog-centered': isVerticallyCentered,
-                'modal-fullscreen': fullscreenOnBreakpoint === 'always',
-                [`modal-fullscreen-${fullscreenOnBreakpoint}-down`]: fullscreenOnBreakpoint && fullscreenOnBreakpoint !== 'always'
+                'modal-fullscreen': alwaysFullscreen,
+                [`modal-fullscreen-${fullscreenOnBreakpoint}-down`]: fullscreenOnBreakpoint && !alwaysFullscreen
             },
             classValues
         )

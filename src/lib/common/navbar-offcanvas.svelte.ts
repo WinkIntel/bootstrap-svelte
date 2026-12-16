@@ -1,18 +1,13 @@
 import { Context } from '$lib/common/index.js';
-import { BreakpointMinimumMediaQuery, type BaseBreakpoint } from '$lib/common/types.js';
+import { getLayout } from './layout.svelte.js';
 import { tick } from 'svelte';
 import { MediaQuery } from 'svelte/reactivity';
 import type { Navbar, Offcanvas } from '../index.js';
-import type { OffcanvasBackdrop, OffcanvasBreakpoint } from '../Offcanvas/types.js';
+import type { OffcanvasBackdrop } from '../Offcanvas/types.js';
 
-// Validate untyped consumer input before using it for either state or Bootstrap classes.
-function resolveBreakpoint(value: unknown): BaseBreakpoint | undefined {
-    return typeof value === 'string' && Object.hasOwn(BreakpointMinimumMediaQuery, value) ? (value as BaseBreakpoint) : undefined;
-}
-
-function createBreakpointQuery(breakpoint: BaseBreakpoint | false | undefined): MediaQuery | undefined {
-    if (typeof window === 'undefined' || !breakpoint) return undefined;
-    return new MediaQuery(BreakpointMinimumMediaQuery[breakpoint]!);
+function createBreakpointQuery(width: number | undefined): MediaQuery | undefined {
+    if (typeof window === 'undefined' || !width) return undefined;
+    return new MediaQuery(`(min-width: ${width}px)`);
 }
 
 /**
@@ -22,14 +17,15 @@ function createBreakpointQuery(breakpoint: BaseBreakpoint | false | undefined): 
 export class NavbarRootState {
     // Private
     #expansion: 'toggle' | 'explicit' | null = $state(null);
-    readonly expandOnBreakpoint = $derived.by(() =>
-        this.props.expandOnBreakpoint === false ? false : (resolveBreakpoint(this.props.expandOnBreakpoint) ?? 'xs')
-    );
-    #mediaQuery = $derived.by(() => {
-        // xs is unconditional, including during SSR. Only viewport-dependent modes need a query.
-        return createBreakpointQuery(this.expandOnBreakpoint === 'xs' ? undefined : this.expandOnBreakpoint);
+    #layout = getLayout();
+    readonly expandOnBreakpoint = $derived.by(() => {
+        const name = this.props.expandOnBreakpoint;
+        if (name === false) return false;
+        return name && this.#layout().minima.has(name) ? name : this.#layout().zero;
     });
-    readonly isMediaQueryMatched = $derived(this.expandOnBreakpoint === 'xs' || (this.#mediaQuery?.current ?? false));
+    readonly alwaysExpanded = $derived(this.expandOnBreakpoint === this.#layout().zero);
+    #mediaQuery = $derived.by(() => createBreakpointQuery(this.expandOnBreakpoint ? this.#layout().minima.get(this.expandOnBreakpoint) : undefined));
+    readonly isMediaQueryMatched = $derived(this.alwaysExpanded || (this.#mediaQuery?.current ?? false));
     #togglers: HTMLButtonElement[] = [];
     // Plain registry: effects may write ariaControls, but must not read it (or a
     // reactive registry) and subscribe to their own writes. Every target is controlled.
@@ -168,13 +164,13 @@ export class OffcanvasRootState {
     // Ordered, plain registry: title effects write titleId without subscribing to it.
     #titles: { key: symbol; id: string | null | undefined }[] = [];
     titleId: string | undefined = $state(undefined);
-    readonly showOnBreakpoint: OffcanvasBreakpoint | undefined = $derived.by(() => {
-        const breakpoint = resolveBreakpoint(this.props.showOnBreakpoint);
-        // Bootstrap has no offcanvas-xs mode. Legacy/untyped xs follows omitted-prop behavior.
-        return breakpoint === 'xs' ? undefined : breakpoint;
+    #layout = getLayout();
+    readonly showOnBreakpoint = $derived.by(() => {
+        const name = this.props.showOnBreakpoint;
+        // Bootstrap only generates responsive Offcanvas classes above the zero minimum.
+        return name && this.#layout().minima.get(name) ? name : undefined;
     });
-    // Only explicit panel breakpoints create a query. Inheritance shares Navbar's match below.
-    #mediaQuery = $derived.by(() => createBreakpointQuery(this.showOnBreakpoint));
+    #mediaQuery = $derived.by(() => createBreakpointQuery(this.showOnBreakpoint ? this.#layout().minima.get(this.showOnBreakpoint) : undefined));
     // Public
     readonly isMediaQueryMatched: boolean = $derived.by(() =>
         this.showOnBreakpoint ? (this.#mediaQuery?.current ?? false) : (this.#navbarRootState?.isMediaQueryMatched ?? false)

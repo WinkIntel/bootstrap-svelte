@@ -1,0 +1,42 @@
+{
+    "expected": [
+        "btn-outline-ocean",
+        "btn-link",
+        "alert-ocean",
+        "list-group-item-ocean",
+        "bg-primary-subtle",
+        "container",
+        "gap-roomy",
+        "row-cols-wide-6",
+        "row-cols-auto",
+        "col-wide",
+        "col-8",
+        "offset-7",
+        "offset-wide-0",
+        "order-wide-last",
+        "order-5",
+        "list-group-horizontal",
+        "flex-column",
+        "navbar-expand",
+        "table-primary",
+        "table-responsive",
+        "modal-fullscreen"
+    ],
+    "absent": [
+        "btn-primary",
+        "btn-outline-primary",
+        "alert-primary",
+        "text-bg-primary",
+        "col-phone-8",
+        "col-9",
+        "offset-8",
+        "order-phone-5",
+        "row-cols-phone-auto",
+        "gap-5",
+        "col-xxl-2",
+        "container-phone",
+        "navbar-expand-phone",
+        "flex-phone-column",
+        "modal-fullscreen-phone-down"
+    ]
+}

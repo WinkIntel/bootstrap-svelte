@@ -32,6 +32,7 @@ Container component that sets a max-width at various breakpoints.
 - `isFluid` (boolean): Optional. Makes the container full-width, spanning the entire viewport width
 -->
 <script lang="ts">
+    import { getLayout } from '$lib/common/layout.svelte.js';
     import { uniqueClsx } from '$lib/common/css.js';
     import type { ContainerRootProps } from './types.js';
 
@@ -44,14 +45,15 @@ Container component that sets a max-width at various breakpoints.
         isFluid = false,
         ...restOfProps
     }: ContainerRootProps = $props();
+    const layout = getLayout();
 
     // Build class string based on props
     let classes: string = $derived(
         uniqueClsx(
             {
                 'container-fluid': isFluid,
-                [`container-${breakpoint}`]: !isFluid && breakpoint && breakpoint !== 'xs',
-                container: !isFluid && (!breakpoint || breakpoint === 'xs')
+                [`container-${breakpoint}`]: !isFluid && breakpoint && breakpoint !== layout().zero,
+                container: !isFluid && (!breakpoint || breakpoint === layout().zero)
             },
             classValues
         )

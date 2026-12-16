@@ -52,6 +52,7 @@ Root navigation component that contains navigation items and links.
 - `verticalBreakpoint` (string): Optional. Breakpoint for vertical orientation, one of: 'xs', 'sm', 'md', 'lg', 'xl', 'xxl'. Defaults to `null`, which means no vertical orientation is applied.
 -->
 <script lang="ts">
+    import { getLayout } from '$lib/common/layout.svelte.js';
     import { uniqueClsx } from '$lib/common/css.js';
     import { initNavRootState, isInTabStrip, NavRootState } from '$lib/common/nav-tab.svelte.js';
     import type { Nav as NavTypes } from './index.js';
@@ -73,12 +74,14 @@ Root navigation component that contains navigation items and links.
         verticalBreakpoint,
         ...restOfProps
     }: NavTypes.RootProps = $props();
+    const layout = getLayout();
+    const alwaysVertical = $derived(verticalBreakpoint === layout().zero);
 
     let isVertical = $derived(!!verticalBreakpoint); // !! to convert to boolean
     // Svelte context is read during initialization, not when reactive props update.
     const isTabNavigation = isInTabStrip();
     let defaultRole = $derived(role !== undefined ? role : isTabNavigation ? 'tablist' : undefined);
-    let ariaOrientationDerived = $derived(ariaOrientation || (defaultRole === 'tablist' && verticalBreakpoint === 'xs' ? 'vertical' : undefined));
+    let ariaOrientationDerived = $derived(ariaOrientation || (defaultRole === 'tablist' && alwaysVertical ? 'vertical' : undefined));
 
     const _rootState: NavRootState = initNavRootState({
         get id() {
@@ -94,8 +97,8 @@ Root navigation component that contains navigation items and links.
         uniqueClsx(
             'nav',
             {
-                'flex-column': verticalBreakpoint === 'xs',
-                [`flex-${verticalBreakpoint}-column`]: isVertical && verticalBreakpoint !== 'xs',
+                'flex-column': alwaysVertical,
+                [`flex-${verticalBreakpoint}-column`]: isVertical && !alwaysVertical,
                 'justify-content-start': horizontalAlignment === 'start',
                 'justify-content-center': horizontalAlignment === 'center',
                 'justify-content-end': horizontalAlignment === 'end',

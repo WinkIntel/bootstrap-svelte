@@ -1,0 +1,48 @@
+@import 'bootstrap/scss/functions';
+@import 'bootstrap/scss/variables';
+$theme-colors: map-merge(
+    $theme-colors,
+    (
+        'brand': #663399
+    )
+);
+$grid-breakpoints: map-merge(
+    $grid-breakpoints,
+    (
+        '3xl': 1600px
+    )
+);
+$container-max-widths: map-merge(
+    $container-max-widths,
+    (
+        '3xl': 1520px
+    )
+);
+$spacers: map-merge(
+    $spacers,
+    (
+        8: 4rem
+    )
+);
+$grid-columns: 16;
+@import 'bootstrap/scss/variables-dark';
+@import 'bootstrap/scss/maps';
+$theme-colors-text: map-merge(
+    $theme-colors-text,
+    (
+        'brand': #241438
+    )
+);
+$theme-colors-bg-subtle: map-merge(
+    $theme-colors-bg-subtle,
+    (
+        'brand': #eee8ff
+    )
+);
+$theme-colors-border-subtle: map-merge(
+    $theme-colors-border-subtle,
+    (
+        'brand': #c9b7ef
+    )
+);
+@import 'bootstrap/scss/bootstrap';
