@@ -2,6 +2,12 @@
 
 All notable changes to Bootstrap Svelte will be documented in this file.
 
+## Unreleased
+
+### Added
+
+- Augment `ButtonThemeColors` at the package root to add solid and outline `Button` variants for custom Bootstrap Sass colors ([#202](https://github.com/WinkIntel/bootstrap-svelte/issues/202)). Other components keep their existing variants.
+
 ## 2.4.4 — 2026-12-15
 
 ### Fixed

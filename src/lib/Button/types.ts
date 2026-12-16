@@ -19,21 +19,20 @@ export type ButtonAsInputElement = WithElementRef<Omit<HTMLInputAttributes, 'hre
     href?: never;
     value?: string;
 };
-export type ButtonRootProps = (ButtonAsAnchorElement | ButtonAsButtonElement | ButtonAsInputElement) & {
-    colorVariant?: ButtonColorVariant;
+
+/** Augment this interface at the package root with extra Bootstrap Sass $theme-colors keys for Button. */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- Empty until a consumer adds theme keys.
+export interface ButtonThemeColors {}
+
+type ThemeColor = Exclude<keyof ButtonThemeColors & string, 'link'>;
+export type DefaultButtonColorVariant = BaseColorVariant | `outline-${BaseColorVariant}` | 'link';
+export type ButtonColorVariant = DefaultButtonColorVariant | ThemeColor | `outline-${ThemeColor}`;
+
+type ButtonProps<Color> = (ButtonAsAnchorElement | ButtonAsButtonElement | ButtonAsInputElement) & {
+    colorVariant?: Color;
     size?: ButtonSize;
 };
 
-export type ButtonColorVariant =
-    | BaseColorVariant
-    | 'link'
-    | 'outline-primary'
-    | 'outline-secondary'
-    | 'outline-success'
-    | 'outline-danger'
-    | 'outline-warning'
-    | 'outline-info'
-    | 'outline-light'
-    | 'outline-dark';
-
+export type DefaultButtonRootProps = ButtonProps<DefaultButtonColorVariant>;
+export type ButtonRootProps = ButtonProps<ButtonColorVariant>;
 export type ButtonSize = 'sm' | 'lg' | '';

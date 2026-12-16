@@ -8,7 +8,7 @@
 
     const uid: string = $props.id();
 
-    type CodeLanguage = 'bash' | 'css' | 'html' | 'javascript' | 'scss' | 'svelte';
+    type CodeLanguage = 'bash' | 'css' | 'html' | 'javascript' | 'scss' | 'svelte' | 'typescript';
 
     let { code, label = 'Code example', language = 'svelte' }: { code: string; label?: string; language?: CodeLanguage } = $props();
 
@@ -23,7 +23,8 @@
         html: 'xml',
         javascript: 'javascript',
         scss: 'css',
-        svelte: 'xml'
+        svelte: 'xml',
+        typescript: 'javascript'
     };
 
     // Display/copy portable first-party asset URLs; live examples keep same-origin paths.

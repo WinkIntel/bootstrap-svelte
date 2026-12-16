@@ -1,4 +1,4 @@
-import type { ButtonRootProps } from '$lib/Button/index.js';
+import type { DefaultButtonRootProps } from '$lib/Button/types.js';
 import type {
     AnchorElement,
     DivElement,
@@ -27,7 +27,7 @@ export type DropdownRootProps = DivElement & {
     onShown?: EventListener;
 };
 
-export type DropdownToggleProps = ButtonRootProps & {
+export type DropdownToggleProps = DefaultButtonRootProps & {
     isSplit?: boolean;
     onclick?: EventListener;
     onkeydown?: EventListener;

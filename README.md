@@ -88,6 +88,8 @@ Or use Bootstrap SCSS from your app stylesheet/build pipeline:
 @import 'bootstrap/scss/bootstrap';
 ```
 
+If you add a Sass key such as `brand` to Bootstrap’s `$theme-colors`, [augment `ButtonThemeColors`](https://bootstrap-svelte.vercel.app/components/button#custom-colors) to enable `colorVariant="brand"` and `colorVariant="outline-brand"` on `Button`. Your app supplies the compiled CSS. Removing Sass keys leaves stock types in place.
+
 ## Quick start
 
 ```svelte

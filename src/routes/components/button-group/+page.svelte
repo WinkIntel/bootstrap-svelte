@@ -410,9 +410,9 @@
                     </tr>
                     <tr>
                         <td><code>colorVariant</code></td>
-                        <td><code>ButtonColorVariant</code></td>
+                        <td><code>ButtonCheckRootProps['colorVariant']</code></td>
                         <td><code>undefined</code></td>
-                        <td>Bootstrap button variant for the label (for example, <code>primary</code> or <code>outline-primary</code>).</td>
+                        <td>Stock Bootstrap button variant for the label (for example, <code>primary</code> or <code>outline-primary</code>).</td>
                     </tr>
                     <tr>
                         <td><code>elementRef</code></td>

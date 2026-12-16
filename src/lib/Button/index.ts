@@ -1,2 +1,10 @@
 export { default as Button } from './button.svelte';
-export * from './types.js';
+export type {
+    ButtonAsAnchorElement,
+    ButtonAsButtonElement,
+    ButtonAsInputElement,
+    ButtonColorVariant,
+    ButtonRootProps,
+    ButtonSize,
+    ButtonThemeColors
+} from './types.js';

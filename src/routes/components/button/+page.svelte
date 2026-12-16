@@ -35,6 +35,21 @@
 <Button colorVariant="outline-light">Light</Button>
 <Button colorVariant="outline-dark">Dark</Button>`;
 
+    const themeScss = `@import "bootstrap/scss/functions";
+@import "bootstrap/scss/variables";
+$theme-colors: map-merge($theme-colors, ("brand": #663399));
+@import "bootstrap/scss/bootstrap";`;
+    const themeTypes = `// src/button-theme.d.ts
+import '@winkintel/bootstrap-svelte';
+
+declare module '@winkintel/bootstrap-svelte' {
+    interface ButtonThemeColors {
+        brand: true;
+    }
+}`;
+    const themeButtons = `<Button colorVariant="brand">Save</Button>
+<Button colorVariant="outline-brand">Cancel</Button>`;
+
     let isSubmitting: boolean = $state(false);
 </script>
 
@@ -161,6 +176,22 @@
         </div>
     </section>
 
+    <section class="mb-5" id="custom-colors">
+        <h2 class="wk-quick-link">Custom Sass colors</h2>
+        <p>Merge your color into Bootstrap’s <code>$theme-colors</code> map and load the compiled stylesheet in your app.</p>
+        <SyntaxHighlighter language="scss" code={themeScss} />
+        <p class="mt-3">
+            In a declaration file included by your TypeScript project, add the same key to <code>ButtonThemeColors</code>. Each key enables both solid
+            and outline variants for <code>Button</code> only.
+        </p>
+        <SyntaxHighlighter language="typescript" code={themeTypes} />
+        <div class="mt-3"><SyntaxHighlighter code={themeButtons} /></div>
+        <p class="mt-3">
+            The declaration adds types only. Stock variants and <code>link</code> stay valid even if you remove Sass keys.
+            <code>ButtonCheck</code>, <code>Dropdown.Toggle</code> and other components keep their existing variants.
+        </p>
+    </section>
+
     <!-- With Spinner -->
     <section class="mb-5" id="spinner">
         <h2 class="wk-quick-link">Using with the Spinner component</h2>
@@ -281,12 +312,9 @@
                     </tr>
                     <tr>
                         <td><code>colorVariant</code></td>
-                        <td><code>string</code></td>
+                        <td><code>ButtonColorVariant</code></td>
                         <td>—</td>
-                        <td>
-                            Sets the button's appearance. Values: 'primary', 'secondary', 'success', 'danger', 'warning', 'info', 'light', 'dark',
-                            'link', 'outline-primary', 'outline-secondary', etc.
-                        </td>
+                        <td>Accepts solid and outline colors, including <a href="#custom-colors">custom Sass colors</a>, and <code>link</code>.</td>
                     </tr>
                 </tbody>
             </table>
