@@ -60,7 +60,7 @@ A component that serves as a container for list group items. It can be used to c
 - `elementRef` (HTMLElement): Optional. Reference to the list group DOM element
 - `id` (string): Optional. ID for the list group element
 - `isFlush` (boolean): Optional. Removes outer borders and rounded corners
-- `horizontalOnBreakpoint` (string): Optional. Horizontal from this breakpoint upward; use 'xs' for all widths
+- `horizontalOnBreakpoint` (string): Optional. Horizontal from this breakpoint upward. Use the zero breakpoint ('xs' by default) for all widths. Omit to keep the list vertical.
 - `isNumbered` (boolean): Optional. Creates a numbered list with `<ol>` instead of `<ul>`
 -->
 <script lang="ts">

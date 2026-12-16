@@ -79,7 +79,7 @@ Root navigation bar component that provides responsive navigation header functio
 - `class` (string): Optional. Additional CSS classes to apply to the navbar.
 - `colorVariant` (NavbarColorVariant): Optional. Background color variant for the navbar, one of: 'primary', 'secondary', 'success', 'danger', 'warning', 'info', 'light', 'dark'.
 - `elementRef` (HTMLElement): Optional. Reference to the DOM element.
-- `expandOnBreakpoint` (string | false): Optional. Breakpoint at which navbar will expand, one of: 'xs', 'sm', 'md', 'lg', 'xl', 'xxl'. Defaults to 'xs' (always expanded inline). Use false to keep the toggler active at every width. Changes apply without remounting.
+- `expandOnBreakpoint` (string | false): Optional. Expand from this breakpoint upward. Omit or use the zero breakpoint ('xs' by default) to stay expanded inline. Use false to keep the toggler active at every width. Changes apply without remounting.
 - `id` (string): Optional. Unique ID for the navbar element. Defaults to `navbar-{uid}`, where `uid` is a unique identifier.
 - `placement` (string): Optional. Navbar positioning, one of: 'fixed-top', 'fixed-bottom', 'sticky-top', 'sticky-bottom'.
 -->

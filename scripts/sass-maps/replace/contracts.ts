@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'svelte';
 import type {
     AlertRootProps,
     BadgeRootProps,
@@ -21,6 +22,7 @@ declare module '@winkintel/bootstrap-svelte' {
     interface TypeOverrides {
         themeColors: 'ocean' | 'dark';
         gridBreakpoints: 'phone' | 'xs' | 'wide';
+        zeroBreakpoint: 'phone';
         spacers: 2 | 'roomy';
         gridColumns: 8;
     }
@@ -61,3 +63,5 @@ const order: ZeroToFive = 3;
 const ordered: ColRootProps = { order };
 // @ts-expect-error Spacer names are not numeric order values.
 const badOrder: ZeroToFive = 'roomy';
+// @ts-expect-error The zero breakpoint has no responsive Offcanvas class.
+export const zeroPanel: ComponentProps<typeof Offcanvas.Root> = { showOnBreakpoint: 'phone' };

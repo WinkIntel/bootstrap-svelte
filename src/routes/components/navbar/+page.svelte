@@ -657,10 +657,10 @@
                     </tr>
                     <tr>
                         <td><code>expandOnBreakpoint</code></td>
-                        <td><code>'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | false</code></td>
-                        <td><code>'xs'</code></td>
+                        <td><code>BaseBreakpoint | false</code></td>
+                        <td>Zero breakpoint (<code>xs</code> by default)</td>
                         <td
-                            >Minimum breakpoint at which the navbar expands. Omitted or <code>xs</code> means always expanded inline. Use
+                            >Expand from this breakpoint upward. Omit the prop or select the zero key to stay expanded inline. Use
                             <code>false</code> for a toggler at every width. Changes apply immediately.</td>
                     </tr>
                     <tr>
@@ -965,8 +965,8 @@
         <p>The component applies Bootstrap's navbar classes based on the provided props:</p>
         <ul>
             <li><code>navbar</code> - Base class for the Navbar component</li>
-            <li><code>navbar-expand</code> - Always inline when the breakpoint is omitted or <code>xs</code></li>
-            <li><code>navbar-expand-*</code> - Applied for named responsive breakpoints; neither expansion class is used for <code>false</code></li>
+            <li><code>navbar-expand</code> - Always inline when the breakpoint is omitted or has a zero minimum</li>
+            <li><code>navbar-expand-*</code> - Applied for positive minimum widths. Neither expansion class is used for <code>false</code></li>
             <li><code>navbar-brand</code> - Applied to Navbar.Brand components</li>
             <li><code>navbar-nav</code> - Applied to Navbar.Nav components</li>
             <li><code>navbar-text</code> - Applied to Navbar.Text components</li>
@@ -988,12 +988,11 @@
             <li>At larger screen sizes (at or above the specified breakpoint), the navbar content displays horizontally.</li>
             <li>Use <code>expandOnBreakpoint="lg"</code>, for example, to collapse below 992px. The breakpoint can change without remounting.</li>
             <li>
-                Omitting the prop or choosing <code>xs</code> keeps navigation expanded at every width, using Bootstrap's <code>navbar-expand</code> class.
+                Omit the prop or choose the zero breakpoint (<code>xs</code> by default) to keep navigation expanded at every width with
+                <code>navbar-expand</code>.
             </li>
             <li>
-                An inheriting Offcanvas follows the same breakpoint. In inline mode it has no backdrop or body-scroll lock, including on phones with <code
-                    >xs</code
-                >.
+                An Offcanvas without <code>showOnBreakpoint</code> follows the Navbar’s mode. Inline panels have no backdrop or body-scroll lock.
             </li>
             <li>
                 A menu opened with the toggler resets after entering inline mode. Explicit Offcanvas <code>isShown</code> assignments survive

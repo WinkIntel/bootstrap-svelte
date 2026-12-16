@@ -1,8 +1,17 @@
 import type { BaseBreakpoint, DivElement, HeadingElement, HeadingLevels, TextDirection, TypeOverrides } from '$lib/common/types.js';
 
 export type OffcanvasBackdrop = 'static' | boolean;
-/** An explicit override can move the zero minimum even when it keeps the stock names. */
-export type OffcanvasBreakpoint = 'gridBreakpoints' extends keyof TypeOverrides ? BaseBreakpoint : Exclude<BaseBreakpoint, 'xs'>;
+
+// Match the entire designation against one key. A union or unknown key must not enable responsive panels.
+type PositiveBreakpoints<Zero> = {
+    [Key in BaseBreakpoint]: [Zero, Key] extends [Key, Zero] ? Exclude<BaseBreakpoint, Zero> : never;
+}[BaseBreakpoint];
+
+type OffcanvasKeys<Overrides> = 'zeroBreakpoint' extends keyof Overrides
+    ? PositiveBreakpoints<Overrides['zeroBreakpoint']>
+    : Exclude<BaseBreakpoint, 'xs'>;
+
+export type OffcanvasBreakpoint = OffcanvasKeys<TypeOverrides>;
 export type OffcanvasPlacement = 'start' | 'end' | 'top' | 'bottom';
 
 export type OffcanvasRootProps = DivElement & {
@@ -17,8 +26,8 @@ export type OffcanvasRootProps = DivElement & {
     onShown?: EventListener;
     placement?: OffcanvasPlacement;
     /**
-     * Show inline at or above a positive minimum, including a custom positive `xs`.
-     * A zero minimum (stock `xs`) acts like omission and inherits Navbar mode when nested.
+     * Show inline at or above a positive minimum. Types exclude TypeOverrides.zeroBreakpoint (default `xs`).
+     * Omit for a standalone overlay or to inherit Navbar mode. A zero width acts like omission at runtime.
      */
     showOnBreakpoint?: OffcanvasBreakpoint;
     /**

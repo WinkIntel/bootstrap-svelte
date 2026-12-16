@@ -16,6 +16,9 @@
         type Spacer
     } from '@winkintel/bootstrap-svelte';
 
+    // Exercise the runtime fallback for JS callers with the rejected zero key.
+    import { zeroPanel } from './contracts.js';
+
     setBootstrapLayout(() => ({ gridColumns: 8, gridBreakpoints: { wide: 940, phone: 0, xs: 480 } }));
     const gap: `gap-${Spacer}` = 'gap-roomy';
 </script>
@@ -34,7 +37,7 @@
 <Nav.Root verticalBreakpoint="phone" role="tablist" />
 <Navbar.Root expandOnBreakpoint="phone" />
 <Offcanvas.Root showOnBreakpoint="xs" isShown />
-<Offcanvas.Root showOnBreakpoint="phone" isShown />
+<Offcanvas.Root {...zeroPanel} isShown />
 <Table.Root colorVariant="primary" isResponsive responsiveProps={{ breakpoint: 'phone' }} />
 <Modal.Dialog id="zero" fullscreenOnBreakpoint="phone" />
 <Modal.Dialog fullscreenOnBreakpoint="wide" />

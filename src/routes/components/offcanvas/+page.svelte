@@ -382,10 +382,13 @@
             omits <code>role="dialog"</code> and <code>aria-modal</code>; those attributes apply only while it is shown as an overlay.
         </p>
         <p>
-            Stock Bootstrap supports <code>sm</code> through <code>xxl</code>. Omit <code>showOnBreakpoint</code> for a standalone dismissible
-            overlay, or to inherit a parent Navbar's mode. For always-inline Navbar content, use <code>Navbar.Root expandOnBreakpoint="xs"</code> and
-            omit the panel's breakpoint. Stock <code>xs</code> has a zero minimum, so legacy <code>showOnBreakpoint="xs"</code> behaves like omission
-            at runtime. A custom breakpoint map can give <code>xs</code> a positive minimum and use it for responsive Offcanvas.
+            Omit <code>showOnBreakpoint</code> for a standalone overlay or to inherit a parent Navbar’s mode. For always-inline Navbar content, also
+            omit <code>expandOnBreakpoint</code> on <code>Navbar.Root</code> or set it to the zero breakpoint (<code>xs</code> by default).
+        </p>
+        <p>
+            Stock Bootstrap supports <code>sm</code> through <code>xxl</code> for responsive panels. If your theme gives <code>xs</code> a positive
+            minimum, set <code>TypeOverrides.zeroBreakpoint</code> to the new zero key as described in <a href="/theming">Theming</a>. TypeScript
+            excludes that key from <code>showOnBreakpoint</code>. At runtime a zero width behaves like omission.
         </p>
 
         <div class="card mb-3">
@@ -484,8 +487,8 @@
                         <td><code>'sm' | 'md' | 'lg' | 'xl' | 'xxl'</code> by default</td>
                         <td><code>undefined</code></td>
                         <td
-                            >Inline at or above the selected breakpoint. Omitted inherits a parent Navbar, or keeps a standalone panel as an overlay.
-                            A zero minimum (stock <code>xs</code>) is treated as omitted.</td>
+                            >Inline at or above a positive minimum. Omit to inherit a parent Navbar’s mode or keep a standalone overlay. At runtime
+                            the zero breakpoint behaves like omission.</td>
                     </tr>
                     <tr>
                         <td><code>triggerElements</code></td>

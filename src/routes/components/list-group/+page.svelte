@@ -310,7 +310,8 @@
         <div class="col-lg-8">
             <h2 class="wk-quick-link">Horizontal</h2>
             <p>
-                Add <code>horizontalOnBreakpoint</code> to change the layout of list group items from vertical to horizontal across all breakpoints.
+                Set <code>horizontalOnBreakpoint</code> to arrange items horizontally from that width upward. Use the zero breakpoint (<code>xs</code> by
+                default) for a horizontal list at every width. Omit the prop to keep the list vertical.
             </p>
 
             <div class="wk-list-group-example p-4 border rounded">
@@ -555,7 +556,7 @@
                         </tr>
                         <tr>
                             <td><code>horizontalOnBreakpoint</code></td>
-                            <td><code>'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | undefined</code></td>
+                            <td><code>BaseBreakpoint</code></td>
                             <td>-</td>
                             <td>Changes the layout of list group items from vertical to horizontal at the specified breakpoint</td>
                         </tr>
@@ -685,8 +686,8 @@
                 <li><code>list-group</code> - Applied to ListGroup.Root</li>
                 <li><code>list-group-item</code> - Applied to ListGroup.Item and ListGroup.ItemAction</li>
                 <li><code>list-group-flush</code> - Applied when isFlush=true</li>
-                <li><code>list-group-horizontal</code> - Applied when horizontalOnBreakpoint='xs'</li>
-                <li><code>list-group-horizontal-&#123;breakpoint&#125;</code> - Applied when horizontalOnBreakpoint is set (sm, md, lg, xl, xxl)</li>
+                <li><code>list-group-horizontal</code> - Applied when <code>horizontalOnBreakpoint</code> is the zero key</li>
+                <li><code>list-group-horizontal-&#123;breakpoint&#125;</code> - Applied for positive minimum widths</li>
                 <li><code>list-group-numbered</code> - Applied when isNumbered=true</li>
                 <li><code>list-group-item-&#123;colorVariant&#125;</code> - Applied when colorVariant prop is set (primary, secondary, etc.)</li>
                 <li><code>list-group-item-action</code> - Applied to ListGroup.ItemAction</li>

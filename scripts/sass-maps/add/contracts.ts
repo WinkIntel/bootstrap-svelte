@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'svelte';
 import type {
     DefaultThemeColor,
     TextColorVariant,
@@ -9,6 +10,7 @@ import type {
     Spacer,
     BaseBreakpoint,
     BootstrapLayout,
+    Offcanvas,
     Table,
     BadgeRootProps,
     TextEmphasisColorVariant
@@ -47,3 +49,5 @@ const badTable: Table.RootProps = { colorVariant: 'brand' };
 const badBadge: BadgeRootProps = { colorVariant: 'bg-brand-subtle' };
 // @ts-expect-error Emphasis utilities are independent.
 const badText: TextEmphasisColorVariant = 'text-brand-emphasis';
+// @ts-expect-error The zero breakpoint has no responsive Offcanvas class.
+const zeroPanel: ComponentProps<typeof Offcanvas.Root> = { showOnBreakpoint: 'xs' };

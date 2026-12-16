@@ -350,7 +350,7 @@
     <section class="mb-5" id="vertical-pills">
         <h2 class="wk-quick-link">Vertical Pills</h2>
         <p>
-            Stack your navigation by using the <code>verticalBreakpoint="xs"</code> prop on the <code>Nav.Root</code> component.
+            To stack tabs at every width, set <code>verticalBreakpoint</code> on <code>Nav.Root</code> to the zero breakpoint (<code>xs</code> by default).
         </p>
         <div class="card">
             <div class="card-body">

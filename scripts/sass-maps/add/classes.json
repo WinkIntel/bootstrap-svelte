@@ -25,5 +25,5 @@
         "table-responsive-3xl",
         "modal-fullscreen-3xl-down"
     ],
-    "absent": ["order-3xl-8", "row-cols-3xl-7", "col-17", "offset-16", "p-7", "table-brand", "bg-brand-subtle", "text-brand-emphasis"]
+    "absent": ["offcanvas-xs", "order-3xl-8", "row-cols-3xl-7", "col-17", "offset-16", "p-7", "table-brand", "bg-brand-subtle", "text-brand-emphasis"]
 }

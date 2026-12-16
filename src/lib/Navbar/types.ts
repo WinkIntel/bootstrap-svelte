@@ -16,7 +16,10 @@ export type NavbarPlacement = 'fixed-top' | 'fixed-bottom' | 'sticky-top' | 'sti
 
 export type NavbarRootProps = NavElement & {
     colorVariant?: NavbarColorVariant;
-    /** Minimum expansion breakpoint. Omitted or 'xs' means always expanded inline; false keeps the toggler active at every width. Updates reactively. */
+    /**
+     * Expand from this breakpoint upward. Omit or use the zero key ('xs' by default) to stay expanded inline.
+     * Use false to keep the toggler active at every width. Updates reactively.
+     */
     expandOnBreakpoint?: NavbarExpandBreakpoint;
     placement?: NavbarPlacement;
 };

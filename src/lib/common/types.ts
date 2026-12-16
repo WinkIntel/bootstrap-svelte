@@ -14,7 +14,11 @@ import type {
     HTMLThAttributes
 } from 'svelte/elements';
 
-/** Augment this interface at the package root with the final keys/count from your Sass build. */
+/**
+ * Augment at the package root with the final keys/count from your Sass build.
+ * Optional zeroBreakpoint names one BaseBreakpoint (default 'xs') to exclude from Offcanvas.Root’s showOnBreakpoint.
+ * This type-only key must match the zero width in Sass and setBootstrapLayout.
+ */
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface TypeOverrides {}
 

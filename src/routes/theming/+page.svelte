@@ -91,8 +91,8 @@ declare module '@winkintel/bootstrap-svelte' {
 
         <h3 class="h5 mt-4">Declare the keys in TypeScript</h3>
         <p>
-            Augment <code>TypeOverrides</code> once at the package root in a file your app includes, such as <code>src/app.d.ts</code>. Each property
-            gives the final set of keys or column count for the whole TypeScript program. Omitted properties keep their defaults.
+            Augment <code>TypeOverrides</code> once at the package root in a file your app includes, such as <code>src/app.d.ts</code>. Specify the
+            final map keys and column count for the whole TypeScript program. Omitted properties keep their defaults.
         </p>
         <p>
             The <code>.d.ts</code> file must be a module. Keep a top-level <code>import type</code> as shown below or add
@@ -138,10 +138,13 @@ declare module '@winkintel/bootstrap-svelte' {
                 zero breakpoint produces base classes like <code>col-8</code> even if you rename <code>xs</code>.
             </li>
             <li>
-                By default, <code>Offcanvas.Root</code> excludes <code>xs</code> from <code>showOnBreakpoint</code>. Declaring
-                <code>TypeOverrides.gridBreakpoints</code> allows every declared key. If you keep the stock names but move the zero minimum,
-                explicitly declare <code>gridBreakpoints: DefaultGridBreakpoint</code>. With <code>sm</code> at zero and <code>xs</code> at 480px,
-                <code>showOnBreakpoint="xs"</code> shows the panel inline from 480px. At runtime any zero minimum acts like an omitted prop.
+                <code>Offcanvas.Root</code> excludes <code>xs</code> from <code>showOnBreakpoint</code> by default, even if you add keys. If zero
+                moves, declare <code>TypeOverrides.zeroBreakpoint</code> as a single <code>BaseBreakpoint</code> key. For example, with the stock
+                names and <code>sm: 0, xs: 480</code>, declare just <code>zeroBreakpoint: 'sm'</code>. This excludes <code>sm</code> and allows
+                <code>showOnBreakpoint="xs"</code>
+                for an inline panel from 480px. Invalid keys and unions disable responsive choices for this prop. Keep the optional type-only designation
+                in sync with Sass and
+                <code>setBootstrapLayout</code>. The runtime validates the numeric widths and treats a zero width like an omitted prop.
             </li>
             <li>
                 <code>Modal.Dialog</code> goes fullscreen below a breakpoint’s minimum. Zero adds no fullscreen class.
