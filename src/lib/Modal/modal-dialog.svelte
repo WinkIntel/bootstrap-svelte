@@ -30,6 +30,7 @@ Dialog component that wraps the modal content.
 
 #### Fullscreen
 A breakpoint applies below its minimum width. The zero key (`xs` by default) adds no fullscreen class.
+This prop reserves `always` for all widths, so it cannot target a custom breakpoint named `always`.
 ```svelte
 <Modal.Dialog fullscreenOnBreakpoint="always">...</Modal.Dialog>
 <Modal.Dialog fullscreenOnBreakpoint="sm">...</Modal.Dialog>

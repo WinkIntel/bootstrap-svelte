@@ -9,13 +9,14 @@
         Modal,
         Nav,
         Navbar,
+        Offcanvas,
         Row,
         Table,
         setBootstrapLayout,
         type Spacer
     } from '@winkintel/bootstrap-svelte';
 
-    setBootstrapLayout(() => ({ gridColumns: 8, gridBreakpoints: { wide: 940, phone: 0 } }));
+    setBootstrapLayout(() => ({ gridColumns: 8, gridBreakpoints: { wide: 940, phone: 0, xs: 480 } }));
     const gap: `gap-${Spacer}` = 'gap-roomy';
 </script>
 
@@ -32,6 +33,8 @@
 <ListGroup.Root horizontalOnBreakpoint="phone"><ListGroup.Item colorVariant="ocean" /></ListGroup.Root>
 <Nav.Root verticalBreakpoint="phone" role="tablist" />
 <Navbar.Root expandOnBreakpoint="phone" />
+<Offcanvas.Root showOnBreakpoint="xs" isShown />
+<Offcanvas.Root showOnBreakpoint="phone" isShown />
 <Table.Root colorVariant="primary" isResponsive responsiveProps={{ breakpoint: 'phone' }} />
 <Modal.Dialog id="zero" fullscreenOnBreakpoint="phone" />
 <Modal.Dialog fullscreenOnBreakpoint="wide" />

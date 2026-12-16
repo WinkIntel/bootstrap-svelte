@@ -23,3 +23,6 @@ type Contracts = [
     Assert<Equal<OneToTwelve, 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12>>,
     Assert<Equal<ZeroToEleven, 0 | Exclude<OneToTwelve, 12>>>
 ];
+
+// @ts-expect-error Stock xs has a zero minimum and no responsive Offcanvas class.
+const panel: Offcanvas.RootProps = { showOnBreakpoint: 'xs' };

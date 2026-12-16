@@ -135,8 +135,18 @@ declare module '@winkintel/bootstrap-svelte' {
             </li>
             <li>
                 Use ASCII letters, digits, underscores and hyphens in breakpoint names. Give Sass distinct, ascending widths starting at zero. The
-                zero breakpoint produces base classes like <code>col-8</code> even if you rename <code>xs</code>. Offcanvas requires a positive
-                minimum. For <code>Modal.Dialog</code>, zero adds no fullscreen class. Use <code>fullscreenOnBreakpoint="always"</code> for all widths.
+                zero breakpoint produces base classes like <code>col-8</code> even if you rename <code>xs</code>.
+            </li>
+            <li>
+                By default, <code>Offcanvas.Root</code> excludes <code>xs</code> from <code>showOnBreakpoint</code>. Declaring
+                <code>TypeOverrides.gridBreakpoints</code> allows every declared key. If you keep the stock names but move the zero minimum,
+                explicitly declare <code>gridBreakpoints: DefaultGridBreakpoint</code>. With <code>sm</code> at zero and <code>xs</code> at 480px,
+                <code>showOnBreakpoint="xs"</code> shows the panel inline from 480px. At runtime any zero minimum acts like an omitted prop.
+            </li>
+            <li>
+                <code>Modal.Dialog</code> goes fullscreen below a breakpoint’s minimum. Zero adds no fullscreen class.
+                <code>fullscreenOnBreakpoint="always"</code> means fullscreen at every width. This prop cannot target a custom breakpoint named
+                <code>always</code>.
             </li>
             <li>
                 Use one integer literal from 1 to 64 for <code>gridColumns</code>. With 16 columns, sizes run from 1 to 16 and offsets from 0 to 15.

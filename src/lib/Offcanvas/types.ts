@@ -1,8 +1,8 @@
-import type { BaseBreakpoint, DivElement, HeadingElement, HeadingLevels, TextDirection } from '$lib/common/types.js';
+import type { BaseBreakpoint, DivElement, HeadingElement, HeadingLevels, TextDirection, TypeOverrides } from '$lib/common/types.js';
 
 export type OffcanvasBackdrop = 'static' | boolean;
-/** Bootstrap responsive Offcanvas sizes. xs has no corresponding Bootstrap class. */
-export type OffcanvasBreakpoint = Exclude<BaseBreakpoint, 'xs'>;
+/** An explicit override can move the zero minimum even when it keeps the stock names. */
+export type OffcanvasBreakpoint = 'gridBreakpoints' extends keyof TypeOverrides ? BaseBreakpoint : Exclude<BaseBreakpoint, 'xs'>;
 export type OffcanvasPlacement = 'start' | 'end' | 'top' | 'bottom';
 
 export type OffcanvasRootProps = DivElement & {
@@ -16,7 +16,10 @@ export type OffcanvasRootProps = DivElement & {
     onShow?: EventListener;
     onShown?: EventListener;
     placement?: OffcanvasPlacement;
-    /** Inline at or above this breakpoint; omitted inherits Navbar mode when nested. Runtime xs is treated as omitted. */
+    /**
+     * Show inline at or above a positive minimum, including a custom positive `xs`.
+     * A zero minimum (stock `xs`) acts like omission and inherits Navbar mode when nested.
+     */
     showOnBreakpoint?: OffcanvasBreakpoint;
     /**
      * Elements whose click handlers control this panel. Enabled primary presses are not outside dismissals.

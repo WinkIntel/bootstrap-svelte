@@ -13,13 +13,14 @@ import type {
     TextEmphasisColorVariant,
     Spacer,
     ZeroToFive,
-    Modal
+    Modal,
+    Offcanvas
 } from '@winkintel/bootstrap-svelte';
 
 declare module '@winkintel/bootstrap-svelte' {
     interface TypeOverrides {
         themeColors: 'ocean' | 'dark';
-        gridBreakpoints: 'phone' | 'wide';
+        gridBreakpoints: 'phone' | 'xs' | 'wide';
         spacers: 2 | 'roomy';
         gridColumns: 8;
     }
@@ -44,8 +45,10 @@ const badge: BadgeRootProps = { colorVariant: 'text-bg-secondary' };
 const border: BorderColorVariant = 'border-primary';
 // @ts-expect-error Removed breakpoint
 const container: ContainerRootProps = { breakpoint: 'xxl' };
+// @ts-expect-error Offcanvas accepts only keys from the replacement map.
+const panel: Offcanvas.RootProps = { showOnBreakpoint: 'md' };
 // @ts-expect-error Removed map key
-const row: RowRootProps = { cols: { phone: 2, xs: 1 } };
+const row: RowRootProps = { cols: { phone: 2, md: 1 } };
 // @ts-expect-error Typo
 const col: ColRootProps = { order: { wid: 0 } };
 // @ts-expect-error Smaller grid

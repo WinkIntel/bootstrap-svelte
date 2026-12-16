@@ -8,12 +8,12 @@ import { compileString } from 'sass';
 // Independent TS programs share one clean install of the tarball. Never include two augmentations together.
 export async function testSassMaps(directory, run) {
     cpSync(new URL('./sass-maps/', import.meta.url), join(directory, 'maps'), { recursive: true });
-    for (const mode of ['stock', 'add', 'replace', 'mixed', 'invalid', 'invalid-breakpoint']) {
+    for (const mode of ['stock', 'add', 'replace', 'mixed', 'same-names', 'invalid', 'invalid-breakpoint']) {
         const folder = `maps/${mode}`;
         const config = `tsconfig.${mode}.json`;
         writeFileSync(join(directory, config), JSON.stringify({ extends: './tsconfig.json', include: [folder + '/**/*'] }));
         run(['exec', '--', 'svelte-check', '--tsconfig', config]);
-        if (mode === 'mixed' || mode.startsWith('invalid')) continue;
+        if (mode === 'mixed' || mode === 'same-names' || mode.startsWith('invalid')) continue;
 
         writeFileSync(
             join(directory, folder, 'render.js'),

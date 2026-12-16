@@ -18,6 +18,8 @@
         "list-group-horizontal",
         "flex-column",
         "navbar-expand",
+        "offcanvas-xs",
+        "offcanvas",
         "table-primary",
         "table-responsive",
         "modal-fullscreen",
@@ -37,6 +39,7 @@
         "col-xxl-2",
         "container-phone",
         "navbar-expand-phone",
+        "offcanvas-phone",
         "flex-phone-column",
         "modal-fullscreen-phone-down"
     ]
