@@ -1,6 +1,6 @@
 import type {
     BaseBreakpoint,
-    BaseColorVariant,
+    DefaultThemeColor,
     BorderColorVariant,
     CaptionElement,
     DivElement,
@@ -23,8 +23,9 @@ export type TableCaptionProps = CaptionElement;
 
 export type TableContainerProps = DivElement;
 
+// Bootstrap generates table modifiers from $table-variants, independent of $theme-colors.
 export type TableDataProps = TableDataElement & {
-    colorVariant?: BaseColorVariant;
+    colorVariant?: DefaultThemeColor;
     isActive?: boolean;
     verticalAlign?: VerticalAlign;
 };
@@ -45,7 +46,7 @@ export type TableResponsiveProps = DivElement & {
 
 export type TableRootProps = TableElement & {
     borderColorVariant?: BorderColorVariant;
-    colorVariant?: BaseColorVariant;
+    colorVariant?: DefaultThemeColor;
     containerProps?: TableContainerProps;
     isBordered?: boolean;
     isBorderless?: boolean;
@@ -61,7 +62,7 @@ export type TableRootProps = TableElement & {
 };
 
 export type TableRowProps = TableRowElement & {
-    colorVariant?: BaseColorVariant;
+    colorVariant?: DefaultThemeColor;
     isActive?: boolean;
     verticalAlign?: VerticalAlign;
 };

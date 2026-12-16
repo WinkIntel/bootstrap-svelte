@@ -1,8 +1,17 @@
-import type { BaseBreakpoint, DivElement, HeadingElement, HeadingLevels, TextDirection } from '$lib/common/types.js';
+import type { BaseBreakpoint, DivElement, HeadingElement, HeadingLevels, TextDirection, TypeOverrides } from '$lib/common/types.js';
 
 export type OffcanvasBackdrop = 'static' | boolean;
-/** Bootstrap responsive Offcanvas sizes. xs has no corresponding Bootstrap class. */
-export type OffcanvasBreakpoint = Exclude<BaseBreakpoint, 'xs'>;
+
+// Match the entire designation against one key. A union or unknown key must not enable responsive panels.
+type PositiveBreakpoints<Zero> = {
+    [Key in BaseBreakpoint]: [Zero, Key] extends [Key, Zero] ? Exclude<BaseBreakpoint, Zero> : never;
+}[BaseBreakpoint];
+
+type OffcanvasKeys<Overrides> = 'zeroBreakpoint' extends keyof Overrides
+    ? PositiveBreakpoints<Overrides['zeroBreakpoint']>
+    : Exclude<BaseBreakpoint, 'xs'>;
+
+export type OffcanvasBreakpoint = OffcanvasKeys<TypeOverrides>;
 export type OffcanvasPlacement = 'start' | 'end' | 'top' | 'bottom';
 
 export type OffcanvasRootProps = DivElement & {
@@ -16,7 +25,10 @@ export type OffcanvasRootProps = DivElement & {
     onShow?: EventListener;
     onShown?: EventListener;
     placement?: OffcanvasPlacement;
-    /** Inline at or above this breakpoint; omitted inherits Navbar mode when nested. Runtime xs is treated as omitted. */
+    /**
+     * Show inline at or above a positive minimum. Types exclude TypeOverrides.zeroBreakpoint (default `xs`).
+     * Omit for a standalone overlay or to inherit Navbar mode. A zero width acts like omission at runtime.
+     */
     showOnBreakpoint?: OffcanvasBreakpoint;
     /**
      * Elements whose click handlers control this panel. Enabled primary presses are not outside dismissals.

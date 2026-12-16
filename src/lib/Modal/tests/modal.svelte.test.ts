@@ -133,6 +133,16 @@ describe('Modal Component', () => {
         expect(scrollableDialog).toHaveClass('modal-dialog-scrollable');
     });
 
+    it('leaves the dialog at its normal size for xs and reserves unconditional fullscreen for always', async () => {
+        const { container, rerender } = render(Modal.Dialog, { fullscreenOnBreakpoint: 'xs' });
+        const dialog = container.querySelector('.modal-dialog');
+        expect(dialog?.className).toBe('modal-dialog');
+        await rerender({ fullscreenOnBreakpoint: 'always' });
+        expect(dialog?.className).toBe('modal-dialog modal-fullscreen');
+        await rerender({ fullscreenOnBreakpoint: 'sm' });
+        expect(dialog?.className).toBe('modal-dialog modal-fullscreen-sm-down');
+    });
+
     it('should render fullscreen modals', () => {
         render(ModalBasicTest);
 

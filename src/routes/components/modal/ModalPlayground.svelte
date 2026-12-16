@@ -36,6 +36,7 @@
     const fullscreenOptions = [
         { value: undefined, label: 'None (Default)' },
         { value: 'always', label: 'Always Fullscreen' },
+        { value: 'xs', label: 'Below XS (no effect)' },
         { value: 'sm', label: 'Below SM' },
         { value: 'md', label: 'Below MD' },
         { value: 'lg', label: 'Below LG' },

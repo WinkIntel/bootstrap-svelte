@@ -260,7 +260,8 @@
     <section class="mb-5" id="vertical">
         <h2 class="wk-quick-link">Vertical Nav</h2>
         <p>
-            Use the <code>verticalBreakpoint</code> prop to create a vertically stacked navigation. Set it to <code>"xs"</code> to make it always vertical.
+            Use <code>verticalBreakpoint</code> to stack items from a given width upward. Choose the zero breakpoint (<code>xs</code> by default) to stack
+            at every width. Omit the prop for the default horizontal layout.
         </p>
 
         <div class="card">
@@ -518,9 +519,8 @@
             tab/presentation roles and tab-specific ARIA attributes; explicit child roles are honored instead. This changes semantics, not panel
             selection behavior. If overriding roles, provide a coherent container and child structure. Selection does change in one case: a
             <code>Nav.Link</code> under a <code>Nav.Root</code> inside a <code>Tab.Pane</code> previously selected a pane and now follows its
-            <code>href</code>, whatever the root role. Use <code>Tab.NavLink</code> to select panes from such a container. Automatic vertical
-            orientation is emitted only for tablists with <code>verticalBreakpoint="xs"</code>. Responsive layouts do not infer a static orientation;
-            use
+            <code>href</code>, whatever the root role. Use <code>Tab.NavLink</code> to select panes from such a container. Only tablists with
+            <code>verticalBreakpoint</code> set to the zero key (<code>xs</code> by default) infer a vertical orientation. For responsive layouts, use
             <code>ariaOrientation</code> to supply a value that tracks your layout.
         </p>
         <p>
@@ -562,8 +562,8 @@
                         <td><code>'horizontal' | 'vertical'</code></td>
                         <td>-</td>
                         <td
-                            >Explicit ARIA orientation. A tablist infers 'vertical' only for verticalBreakpoint='xs'. Responsive breakpoints require
-                            explicit orientation tracking; ordinary navigation does not infer orientation.</td>
+                            >Explicit ARIA orientation. Only tablists that stack at every width infer 'vertical'. Track orientation explicitly for
+                            responsive layouts.</td>
                     </tr>
                     <tr>
                         <td><code>elementType</code></td>
@@ -617,9 +617,9 @@
                     </tr>
                     <tr>
                         <td><code>verticalBreakpoint</code></td>
-                        <td><code>'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl'</code></td>
+                        <td><code>BaseBreakpoint</code></td>
                         <td>-</td>
-                        <td>Breakpoint at which the nav becomes vertical. 'xs' means always vertical.</td>
+                        <td>Stack vertically from this breakpoint upward. The zero key stacks at all widths.</td>
                     </tr>
                 </tbody>
             </table>
@@ -724,8 +724,8 @@
             <li><code>nav-underline</code> - Applied when itemStyle="underline"</li>
             <li><code>nav-fill</code> - Applied when itemLayout="fill"</li>
             <li><code>nav-justified</code> - Applied when itemLayout="justified"</li>
-            <li><code>flex-column</code> - Applied when verticalBreakpoint="xs"</li>
-            <li><code>flex-&#123;breakpoint&#125;-column</code> - Applied for other verticalBreakpoint values</li>
+            <li><code>flex-column</code> - Applied when <code>verticalBreakpoint</code> is the zero key</li>
+            <li><code>flex-&#123;breakpoint&#125;-column</code> - Applied for positive minimum widths</li>
             <li><code>justify-content-center</code> - Applied when horizontalAlignment="center"</li>
             <li><code>justify-content-end</code> - Applied when horizontalAlignment="end"</li>
             <li><code>active</code> - Applied to Nav.Link when isActive=true</li>

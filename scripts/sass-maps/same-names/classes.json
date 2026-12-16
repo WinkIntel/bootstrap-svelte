@@ -1,0 +1,4 @@
+{
+    "expected": ["navbar-expand-xs", "navbar-expand", "offcanvas-xs"],
+    "absent": ["navbar-expand-sm", "offcanvas-sm", "modal-fullscreen-sm-down"]
+}

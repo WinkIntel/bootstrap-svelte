@@ -1,0 +1,40 @@
+@import 'bootstrap/scss/functions';
+@import 'bootstrap/scss/variables';
+$theme-colors: (
+    'ocean': #336699,
+    'dark': #222
+);
+$grid-breakpoints: (
+    phone: 0,
+    xs: 480px,
+    wide: 940px
+);
+$container-max-widths: (
+    wide: 900px
+);
+$spacers: (
+    2: 0.5rem,
+    roomy: 4rem
+);
+$grid-columns: 8;
+@import 'bootstrap/scss/variables-dark';
+@import 'bootstrap/scss/maps';
+$theme-colors-text: map-merge(
+    $theme-colors-text,
+    (
+        'ocean': #241438
+    )
+);
+$theme-colors-bg-subtle: map-merge(
+    $theme-colors-bg-subtle,
+    (
+        'ocean': #eee8ff
+    )
+);
+$theme-colors-border-subtle: map-merge(
+    $theme-colors-border-subtle,
+    (
+        'ocean': #c9b7ef
+    )
+);
+@import 'bootstrap/scss/bootstrap';

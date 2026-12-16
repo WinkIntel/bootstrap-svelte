@@ -24,16 +24,6 @@ export type ButtonRootProps = (ButtonAsAnchorElement | ButtonAsButtonElement | B
     size?: ButtonSize;
 };
 
-export type ButtonColorVariant =
-    | BaseColorVariant
-    | 'link'
-    | 'outline-primary'
-    | 'outline-secondary'
-    | 'outline-success'
-    | 'outline-danger'
-    | 'outline-warning'
-    | 'outline-info'
-    | 'outline-light'
-    | 'outline-dark';
+export type ButtonColorVariant = BaseColorVariant | `outline-${BaseColorVariant}` | 'link';
 
 export type ButtonSize = 'sm' | 'lg' | '';

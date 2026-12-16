@@ -42,36 +42,15 @@ A component that implements Bootstrap's grid row functionality.
 - `elementRef` (HTMLElement): Optional. Reference to the row DOM element.
 -->
 <script lang="ts">
+    import { gridClasses } from '$lib/common/grid.js';
+    import { getLayout } from '$lib/common/layout.svelte.js';
     import { uniqueClsx } from '$lib/common/css.js';
-    import type { RowColsValue, RowRootProps } from './types.js';
+    import type { RowRootProps } from './types.js';
 
     let { children, class: classValues, cols, elementRef = $bindable(null), ...restOfProps }: RowRootProps = $props();
 
-    const breakpoints = new Set(['xs', 'sm', 'md', 'lg', 'xl', 'xxl']);
-    const isRowColsValue = (value: unknown): value is RowColsValue =>
-        value === 'auto' || (typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 6);
-
-    // Generate cols classes based on the cols prop
-    let colsClasses: string[] = $derived.by(() => {
-        // If cols is  a string (e.g., 'auto'), return a single row-cols-auto class
-        if (isRowColsValue(cols)) {
-            return [`row-cols-${cols}`];
-        }
-        // If cols is an object (RowColsMap type), generate breakpoint-specific classes
-        else if (cols && typeof cols === 'object') {
-            return Object.entries(cols).flatMap(([breakpoint, value]) => {
-                if (!breakpoints.has(breakpoint) || !isRowColsValue(value)) {
-                    return [];
-                }
-                if (breakpoint === 'xs') {
-                    return [`row-cols-${value}`];
-                }
-                return [`row-cols-${breakpoint}-${value}`];
-            });
-        }
-        // Default: no row-cols classes
-        return [];
-    });
+    const layout = getLayout();
+    const colsClasses = $derived(gridClasses('row-cols', cols, layout()));
 
     let classes: string = $derived(uniqueClsx('row', ...colsClasses, classValues));
 </script>

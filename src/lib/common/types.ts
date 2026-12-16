@@ -15,74 +15,79 @@ import type {
 } from 'svelte/elements';
 
 /**
- * Represents the background color variants available in Bootstrap 5.
- * See Bootstrap 5 documentation: https://getbootstrap.com/docs/5.3/utilities/background/#background-color
+ * Augment at the package root with the final keys/count from your Sass build.
+ * Optional zeroBreakpoint names one BaseBreakpoint (default 'xs') to exclude from Offcanvas.Root’s showOnBreakpoint.
+ * This type-only key must match the zero width in Sass and setBootstrapLayout.
  */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+export interface TypeOverrides {}
+
+export type DefaultThemeColor = 'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info' | 'light' | 'dark';
+export type DefaultGridBreakpoint = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
+export type DefaultSpacer = 0 | 1 | 2 | 3 | 4 | 5;
+export type DefaultGridColumns = 12;
+
+type Resolve<K extends string, Stock> = K extends keyof TypeOverrides ? TypeOverrides[K] : Stock;
+
+// Check each member, then reject the whole override if any key is invalid.
+// Open index signatures (including template patterns) don't require any own keys.
+type InvalidKey<K> = K extends string | number
+    ? Record<never, never> extends Record<K, unknown>
+        ? K
+        : K extends number
+          ? InvalidSpacerNumber<K>
+          : K extends '' | `${string}${' ' | '\n' | '\t' | '\r'}${string}`
+            ? K
+            : never
+    : K;
+type InvalidSpacerNumber<N extends number> = `${N}` extends `-${string}` ? N : `${N}` extends `${bigint}` ? never : N;
+type LiteralKeys<K, Kind extends string | number> = [K] extends [Kind] ? ([InvalidKey<K>] extends [never] ? K : never) : never;
+
+// Match the runtime layout's /^[\w-]+$/ after LiteralKeys excludes empty and open keys.
+type BreakpointCharacters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-';
+type InvalidBreakpoint<K> = K extends `${infer Char}${infer Rest}`
+    ? BreakpointCharacters extends `${string}${Char}${string}`
+        ? InvalidBreakpoint<Rest>
+        : K
+    : never;
+type BreakpointKeys = LiteralKeys<Resolve<'gridBreakpoints', DefaultGridBreakpoint>, string>;
+
+export type BaseColorVariant = LiteralKeys<Resolve<'themeColors', DefaultThemeColor>, string>;
+export type BaseBreakpoint = [InvalidBreakpoint<BreakpointKeys>] extends [never] ? BreakpointKeys : never;
+export type Spacer = LiteralKeys<Resolve<'spacers', DefaultSpacer>, string | number>;
+
+/** A single positive integer up to 64. Stop even for malformed or excessively large overrides. */
+type ColumnIndexes<Count, Indexes extends number[] = []> = Indexes['length'] extends Count
+    ? [Count] extends [Indexes['length']]
+        ? Indexes[number]
+        : never
+    : Indexes['length'] extends 64
+      ? never
+      : ColumnIndexes<Count, [...Indexes, Indexes['length']]>;
+export type GridOffset = ColumnIndexes<Resolve<'gridColumns', DefaultGridColumns>>;
+export type GridColumns = [GridOffset] extends [never] ? never : Resolve<'gridColumns', DefaultGridColumns>;
+export type GridSize = Exclude<GridOffset, 0> | GridColumns;
+
+/** Historical grid aliases follow $grid-columns. */
+export type OneToTwelve = GridSize;
+export type ZeroToEleven = GridOffset;
+
+/** $grid-row-columns and the order utilities are independent of $grid-columns and $spacers. */
+export type OneToSix = 1 | 2 | 3 | 4 | 5 | 6;
+export type ZeroToFive = 0 | 1 | 2 | 3 | 4 | 5;
+export type ColOrderValue = ZeroToFive | FirstOrLast;
+export type BreakpointMap<T> = [BaseBreakpoint] extends [never] ? never : Partial<Record<BaseBreakpoint, T>>;
+
 export type BackgroundColorVariant =
-    | 'bg-primary'
-    | 'bg-secondary'
-    | 'bg-success'
-    | 'bg-danger'
-    | 'bg-warning'
-    | 'bg-info'
-    | 'bg-light'
-    | 'bg-dark'
-    | 'bg-body'
-    | 'bg-body-secondary'
-    | 'bg-body-tertiary'
-    | 'bg-white'
-    | 'bg-black'
-    | 'bg-transparent';
+    `bg-${BaseColorVariant}` | 'bg-body' | 'bg-body-secondary' | 'bg-body-tertiary' | 'bg-white' | 'bg-black' | 'bg-transparent';
 
-/**
- * Represents the subtle background color variants available in Bootstrap 5.
- * See Bootstrap 5 documentation: https://getbootstrap.com/docs/5.3/utilities/background/#background-color
- */
-export type BackgroundSubtleColorVariant =
-    | 'bg-primary-subtle'
-    | 'bg-secondary-subtle'
-    | 'bg-success-subtle'
-    | 'bg-danger-subtle'
-    | 'bg-warning-subtle'
-    | 'bg-info-subtle'
-    | 'bg-light-subtle'
-    | 'bg-dark-subtle';
-
-/**
- * Represents the theme colors available in Bootstrap 5.
- * See Bootstrap 5 documentation: https://getbootstrap.com/docs/5.3/customize/color/
- */
-export type BaseColorVariant = 'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info' | 'light' | 'dark';
-
-/**
- * Represents the breakpoints available in Bootstrap 5.
- * See Bootstrap 5 documentation: https://getbootstrap.com/docs/5.3/layout/breakpoints/
- */
-export type BaseBreakpoint = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
-
-/**
- * Represents the border color variants available in Bootstrap 5.
- * See Bootstrap 5 documentation: https://getbootstrap.com/docs/5.3/utilities/borders/#border-color
- */
-export type BorderColorVariant =
-    | 'border-primary'
-    | 'border-primary-subtle'
-    | 'border-secondary'
-    | 'border-secondary-subtle'
-    | 'border-success'
-    | 'border-success-subtle'
-    | 'border-danger'
-    | 'border-danger-subtle'
-    | 'border-warning'
-    | 'border-warning-subtle'
-    | 'border-info'
-    | 'border-info-subtle'
-    | 'border-light'
-    | 'border-light-subtle'
-    | 'border-dark'
-    | 'border-dark-subtle'
-    | 'border-white'
-    | 'border-black';
+// Bootstrap maintains separate subtle and emphasis utility maps.
+export type BackgroundSubtleColorVariant = `bg-${DefaultThemeColor}-subtle`;
+export type BorderColorVariant = `border-${BaseColorVariant}` | `border-${DefaultThemeColor}-subtle` | 'border-white' | 'border-black';
+export type TextBackgroundColorVariant = `text-bg-${BaseColorVariant}`;
+export type TextColorVariant =
+    `text-${BaseColorVariant}` | 'text-black' | 'text-white' | 'text-body' | 'text-body-secondary' | 'text-body-tertiary' | 'text-muted';
+export type TextEmphasisColorVariant = `text-${DefaultThemeColor}-emphasis`;
 
 /**
  * Represents the media queries available in Bootstrap 5.
@@ -128,20 +133,6 @@ export const BreakpointMinimumMediaQuery: { [index: string]: string } = {
 };
 
 /**
- * Represents the row-col options for bootstrap grid system.
- * Values should be numbers between 1 and 6.
- */
-export type OneToSix = 1 | 2 | 3 | 4 | 5 | 6;
-export type ZeroToFive = 0 | 1 | 2 | 3 | 4 | 5;
-
-/**
- * Represents the sizing options for bootstrap grid system.
- * Values should be numbers between 1 and 12.
- */
-export type OneToTwelve = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
-export type ZeroToEleven = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
-
-/**
  * Represents the options for auto or asterisk in Bootstrap.
  */
 export type AutoOrAsterisk = 'auto' | '*';
@@ -179,47 +170,7 @@ export type PopperPlacement = 'auto' | 'top' | 'bottom' | 'left' | 'right';
  */
 export type PopperOffset = [number, number];
 
-/**
- * Represents the background color variants available in Bootstrap 5.
- * See Bootstrap 5 documentation: https://getbootstrap.com/docs/5.3/helpers/color-background/#overview
- */
-export type TextBackgroundColorVariant =
-    | 'text-bg-primary'
-    | 'text-bg-secondary'
-    | 'text-bg-success'
-    | 'text-bg-danger'
-    | 'text-bg-warning'
-    | 'text-bg-info'
-    | 'text-bg-light'
-    | 'text-bg-dark';
-
-export type TextColorVariant =
-    | 'text-primary'
-    | 'text-secondary'
-    | 'text-success'
-    | 'text-danger'
-    | 'text-warning'
-    | 'text-info'
-    | 'text-light'
-    | 'text-dark'
-    | 'text-black'
-    | 'text-white'
-    | 'text-body'
-    | 'text-body-secondary'
-    | 'text-body-tertiary'
-    | 'text-muted';
-
 export type TextDirection = 'ltr' | 'rtl';
-
-export type TextEmphasisColorVariant =
-    | 'text-primary-emphasis'
-    | 'text-secondary-emphasis'
-    | 'text-success-emphasis'
-    | 'text-danger-emphasis'
-    | 'text-warning-emphasis'
-    | 'text-info-emphasis'
-    | 'text-light-emphasis'
-    | 'text-dark-emphasis';
 
 export type TextDecoration = 'underline' | 'line-through' | 'none';
 

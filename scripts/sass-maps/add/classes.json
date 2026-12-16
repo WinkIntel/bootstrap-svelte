@@ -1,0 +1,29 @@
+{
+    "expected": [
+        "btn-brand",
+        "btn-outline-brand",
+        "btn-primary",
+        "text-bg-brand",
+        "alert-brand",
+        "text-brand",
+        "bg-brand",
+        "list-group-item-brand",
+        "list-group-horizontal-3xl",
+        "container-3xl",
+        "p-8",
+        "row-cols-3xl-6",
+        "row-cols-1",
+        "col-3xl-16",
+        "offset-3xl-15",
+        "order-3xl-5",
+        "col-16",
+        "offset-15",
+        "navbar-expand-3xl",
+        "offcanvas-3xl",
+        "flex-3xl-column",
+        "border-brand",
+        "table-responsive-3xl",
+        "modal-fullscreen-3xl-down"
+    ],
+    "absent": ["offcanvas-xs", "order-3xl-8", "row-cols-3xl-7", "col-17", "offset-16", "p-7", "table-brand", "bg-brand-subtle", "text-brand-emphasis"]
+}

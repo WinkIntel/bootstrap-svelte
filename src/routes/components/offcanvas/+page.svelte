@@ -382,10 +382,13 @@
             omits <code>role="dialog"</code> and <code>aria-modal</code>; those attributes apply only while it is shown as an overlay.
         </p>
         <p>
-            Supported breakpoints are <code>sm</code> through <code>xxl</code>. Omit <code>showOnBreakpoint</code> for a standalone dismissible
-            overlay, or to inherit a parent Navbar's mode. For always-inline Navbar content, use <code>Navbar.Root expandOnBreakpoint="xs"</code> and
-            omit the panel's breakpoint. <code>xs</code> is not an Offcanvas breakpoint: remove legacy <code>showOnBreakpoint="xs"</code> usages.
-            Untyped runtime values of <code>xs</code> are treated as omitted, preserving Navbar inheritance without generating an invalid CSS class.
+            Omit <code>showOnBreakpoint</code> for a standalone overlay or to inherit a parent Navbar’s mode. For always-inline Navbar content, also
+            omit <code>expandOnBreakpoint</code> on <code>Navbar.Root</code> or set it to the zero breakpoint (<code>xs</code> by default).
+        </p>
+        <p>
+            Stock Bootstrap supports <code>sm</code> through <code>xxl</code> for responsive panels. If your theme gives <code>xs</code> a positive
+            minimum, set <code>TypeOverrides.zeroBreakpoint</code> to the new zero key as described in <a href="/theming">Theming</a>. TypeScript
+            excludes that key from <code>showOnBreakpoint</code>. At runtime a zero width behaves like omission.
         </p>
 
         <div class="card mb-3">
@@ -481,11 +484,11 @@
                     </tr>
                     <tr>
                         <td><code>showOnBreakpoint</code></td>
-                        <td><code>'sm' | 'md' | 'lg' | 'xl' | 'xxl'</code></td>
+                        <td><code>'sm' | 'md' | 'lg' | 'xl' | 'xxl'</code> by default</td>
                         <td><code>undefined</code></td>
                         <td
-                            >Inline at or above the selected breakpoint. Omitted inherits a parent Navbar, or keeps a standalone panel as an overlay.
-                            Legacy runtime <code>xs</code> is treated as omitted.</td>
+                            >Inline at or above a positive minimum. Omit to inherit a parent Navbar’s mode or keep a standalone overlay. At runtime
+                            the zero breakpoint behaves like omission.</td>
                     </tr>
                     <tr>
                         <td><code>triggerElements</code></td>
@@ -639,7 +642,7 @@
         <ul>
             <li><code>offcanvas</code> - Base class for the Offcanvas component</li>
             <li>
-                <code>offcanvas-[breakpoint]</code> - Applied for <code>sm</code> through <code>xxl</code>; there is no <code>offcanvas-xs</code> class
+                <code>offcanvas-[breakpoint]</code> - Applied for positive minima (<code>sm</code> through <code>xxl</code> by default)
             </li>
             <li><code>offcanvas-[placement]</code> - Position classes (start, end, top, bottom)</li>
             <li><code>show</code> - Applied when the offcanvas is visible</li>

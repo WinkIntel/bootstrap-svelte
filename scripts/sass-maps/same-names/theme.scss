@@ -1,0 +1,16 @@
+$grid-breakpoints: (
+    sm: 0,
+    xs: 480px,
+    md: 768px,
+    lg: 992px,
+    xl: 1200px,
+    xxl: 1400px
+);
+$container-max-widths: (
+    xs: 440px,
+    md: 720px,
+    lg: 960px,
+    xl: 1140px,
+    xxl: 1320px
+);
+@import 'bootstrap/scss/bootstrap';

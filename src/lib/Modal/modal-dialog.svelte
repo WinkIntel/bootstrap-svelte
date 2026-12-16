@@ -29,6 +29,8 @@ Dialog component that wraps the modal content.
 ```
 
 #### Fullscreen
+A breakpoint applies below its minimum width. The zero key (`xs` by default) adds no fullscreen class.
+This prop reserves `always` for all widths, so it cannot target a custom breakpoint named `always`.
 ```svelte
 <Modal.Dialog fullscreenOnBreakpoint="always">...</Modal.Dialog>
 <Modal.Dialog fullscreenOnBreakpoint="sm">...</Modal.Dialog>
@@ -42,13 +44,14 @@ Dialog component that wraps the modal content.
 - `children` (slot): Content to display inside the dialog.
 - `class` (string): Optional. Additional CSS classes.
 - `elementRef` (HTMLElement): Optional. Reference to the dialog DOM element.
-- `fullscreenOnBreakpoint` (string): Optional. Makes the modal fullscreen at a breakpoint ('always', 'sm', 'md', 'lg', 'xl', 'xxl').
+- `fullscreenOnBreakpoint` ('always' | BaseBreakpoint): Optional. Fullscreen at all widths for 'always', below a positive minimum, or unchanged for the zero key ('xs' by default).
 - `id` (string): Optional. ID for the dialog element.
 - `isScrollable` (boolean): Optional. Makes the modal body scrollable.
 - `isVerticallyCentered` (boolean): Optional. Centers the modal vertically.
 - `size` (string): Optional. Size of the modal ('sm', 'lg', 'xl', 'xxl'). XXL styling requires Bootstrap 5.3.9 or later in the 5.x series. Earlier 5.3 versions use the default dialog width.
 -->
 <script lang="ts">
+    import { getLayout } from '$lib/common/layout.svelte.js';
     import { uniqueClsx } from '$lib/common/css.js';
     import type { Modal } from './index.js';
 
@@ -66,6 +69,7 @@ Dialog component that wraps the modal content.
         size,
         ...restOfProps
     }: Modal.DialogProps = $props();
+    const layout = getLayout();
 
     let classes: string = $derived(
         uniqueClsx(
@@ -75,7 +79,8 @@ Dialog component that wraps the modal content.
                 'modal-dialog-scrollable': isScrollable,
                 'modal-dialog-centered': isVerticallyCentered,
                 'modal-fullscreen': fullscreenOnBreakpoint === 'always',
-                [`modal-fullscreen-${fullscreenOnBreakpoint}-down`]: fullscreenOnBreakpoint && fullscreenOnBreakpoint !== 'always'
+                [`modal-fullscreen-${fullscreenOnBreakpoint}-down`]:
+                    fullscreenOnBreakpoint && fullscreenOnBreakpoint !== 'always' && fullscreenOnBreakpoint !== layout().zero
             },
             classValues
         )

@@ -18,6 +18,7 @@ export type ModalRootProps = DivElement & {
 };
 
 export type ModalDialogProps = DivElement & {
+    /** Fullscreen below the selected minimum. The reserved value `always` means all widths, even if a custom breakpoint shares its name. */
     fullscreenOnBreakpoint?: ModalFullscreenBreakpoint;
     isScrollable?: boolean;
     isVerticallyCentered?: boolean;
