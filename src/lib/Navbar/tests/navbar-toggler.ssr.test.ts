@@ -6,8 +6,15 @@ describe('Navbar.Toggler SSR', () => {
     it('does not reference an unrendered offcanvas even when that component precedes the toggler', () => {
         const { body } = render(NavbarTogglerSsrTest);
 
-        expect(body).not.toContain('id="absent-offcanvas"');
+        expect(body).not.toContain('id="responsive-offcanvas"');
         expect(body).toMatch(/<button(?=[^>]*id="offcanvas-toggler")(?![^>]*aria-controls)[^>]*>/);
+    });
+
+    it('defers automatic controls to hydration even when the opted-in lg panel precedes the toggler', () => {
+        const { body } = render(NavbarTogglerSsrTest, { props: { renderResponsiveContent: true } });
+
+        expect(body).toContain('id="responsive-offcanvas"');
+        expect(body).toMatch(/<button(?=[^>]*id="offcanvas-toggler")(?=[^>]*aria-expanded="false")(?![^>]*aria-controls)[^>]*>/);
     });
 
     it('preserves an explicit aria-controls before the collapse sibling registers', () => {

@@ -1,6 +1,8 @@
 <script lang="ts">
     import { Navbar } from '$lib/Navbar/index.js';
     import { Offcanvas } from '$lib/Offcanvas/index.js';
+
+    let { renderResponsiveContent }: { renderResponsiveContent?: boolean } = $props();
 </script>
 
 <div id="consumer-collapse"></div>
@@ -10,7 +12,7 @@
 </Navbar.Root>
 
 <Navbar.Root expandOnBreakpoint="lg">
-    <Offcanvas.Root id="absent-offcanvas">Panel</Offcanvas.Root>
+    <Offcanvas.Root id="responsive-offcanvas" {renderResponsiveContent}>Panel</Offcanvas.Root>
     <Navbar.Toggler id="offcanvas-toggler">Offcanvas menu</Navbar.Toggler>
 </Navbar.Root>
 

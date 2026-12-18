@@ -60,7 +60,7 @@ containing document. Closed-shadow internals, complex slots, cross-origin intern
 - `children` (slot): Content to display inside the offcanvas.
 - `class` (string): Optional. Additional CSS classes.
 - `dir` (string): Optional. Text direction ('ltr' or 'rtl').
-- `elementRef` (HTMLElement): Optional. Reference to the offcanvas DOM element.
+- `elementRef` (HTMLElement | null): References the mounted panel and clears on unmount. A closed panel may be absent.
 - `id` (string): Optional. ID for the offcanvas element.
 - `isBodyScrollable` (boolean): Optional. Enables body scrolling when offcanvas is open.
 - `isKeyboardDismissible` (boolean): Optional. Enables dismissing the offcanvas on Escape key press.
@@ -92,6 +92,7 @@ containing document. Closed-shadow internals, complex slots, cross-origin intern
     import { onDestroy, onMount, tick, untrack } from 'svelte';
     import { fade, fly, type FlyParams } from 'svelte/transition';
     import type { Offcanvas as OffcanvasTypes } from './index.js';
+    import { slideDuration, waitForSlide } from './responsive-slide.js';
 
     // Generate a unique ID for the offcanvas element, in case one is not provided...
     const uid: string = $props.id();
@@ -529,6 +530,7 @@ containing document. Closed-shadow internals, complex slots, cross-origin intern
     // scrolling...
     onDestroy(() => {
         mounted = false;
+        entering?.abort();
         leaveOverlay();
         if (holdsScrollLock && bodyElement) {
             releaseBodyScrollLock(bodyElement);
@@ -600,19 +602,19 @@ containing document. Closed-shadow internals, complex slots, cross-origin intern
 
     // Adding .show to an existing panel starts Bootstrap's transform transition.
     // Svelte only sends intro events when inserting a new element.
-    let entering = false;
+    let entering: AbortController | undefined;
     let reverseSlide = false;
 
     async function enterExistingPanel(panel: HTMLElement) {
-        entering = true;
+        const controller = new AbortController();
+        entering = controller;
         panel.dispatchEvent(new CustomEvent('introstart'));
         await tick();
-        const slide = panel.getAnimations().find((animation) => 'transitionProperty' in animation && animation.transitionProperty === 'transform');
-        if (slide) await slide.finished.catch(noop);
-        if (entering && mounted && panelElement === panel && rootState.isShown && !rootState.isMediaQueryMatched) {
+        if (!controller.signal.aborted) await waitForSlide(panel, controller.signal);
+        entering = undefined;
+        if (!controller.signal.aborted && mounted && panelElement === panel && rootState.isShown && !rootState.isMediaQueryMatched) {
             panel.dispatchEvent(new CustomEvent('introend'));
         }
-        entering = false;
     }
 
     const showTransition = initialShow(
@@ -621,9 +623,12 @@ containing document. Closed-shadow internals, complex slots, cross-origin intern
         (node, params: FlyParams) => {
             // If dismissed mid-slide, let Bootstrap reverse from its current position.
             // A fly here would add another full translation to the partial transform.
-            reverseSlide = entering;
-            entering = false;
-            return reverseSlide ? { duration: params.duration } : fly(node, params);
+            reverseSlide = !!entering;
+            if (!entering) return fly(node, params);
+            entering.abort();
+            entering = undefined;
+            node.classList.add('hiding');
+            return { duration: slideDuration(node) };
         }
     );
 </script>
@@ -660,6 +665,7 @@ containing document. Closed-shadow internals, complex slots, cross-origin intern
         onoutrostart={(event) => {
             // Removing a breakpoint from a still-closed panel is not a dismissal.
             if (initiallyClosed) return;
+            // Svelte reuses the transition config if a rapid reopen is interrupted again.
             if (reverseSlide) event.currentTarget.classList.add('hiding');
             onHide.call(event.currentTarget, event);
             onOutroStart?.call(event.currentTarget, event);

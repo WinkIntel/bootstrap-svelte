@@ -17,6 +17,12 @@ const cases = [
         props: { renderResponsiveContent: true, showOnBreakpoint: 'lg', useBackdrop: true }
     },
     {
+        name: 'Navbar with an explicit server association',
+        file: 'offcanvas-navbar-test.svelte',
+        Fixture: NavbarPanel,
+        props: { renderResponsiveContent: true, useBackdrop: true, id: 'navigation', ariaControls: 'navigation' }
+    },
+    {
         name: 'inherited Navbar',
         file: 'offcanvas-navbar-test.svelte',
         Fixture: NavbarPanel,
@@ -88,6 +94,18 @@ it.each(cases.flatMap((item) => [390, 1280].map((width) => ({ ...item, width }))
         expect(body).not.toBeNull();
         const panel = body!.parentElement!;
         const toggler = target.querySelector<HTMLButtonElement>('button.navbar-toggler');
+        const explicitControls = 'ariaControls' in props ? props.ariaControls : undefined;
+        if (Fixture === NavbarPanel) {
+            expect(toggler).toHaveAttribute('aria-expanded', 'false');
+            expect(toggler).toHaveClass('collapsed');
+            if (explicitControls) {
+                expect(panel.id).toBe(explicitControls);
+                expect(toggler).toHaveAttribute('aria-controls', explicitControls);
+            } else {
+                // Automatic registration runs in the panel's client-only attachment.
+                expect(toggler).not.toHaveAttribute('aria-controls');
+            }
+        }
         const events: string[] = [];
         for (const type of ['introstart', 'introend', 'outrostart', 'outroend']) {
             panel.addEventListener(type, () => events.push(type));
@@ -125,6 +143,7 @@ it.each(cases.flatMap((item) => [390, 1280].map((width) => ({ ...item, width }))
                 await vi.advanceTimersByTimeAsync(100);
                 expect(events).toEqual(['introstart', 'introend', 'outrostart']);
                 expect(panel).toHaveClass('show');
+                expect(toggler).toHaveAttribute('aria-controls', panel.id);
                 expect(document.body).toHaveAttribute('data-scrollbar-lock-count', '1');
                 expect(toggler).toHaveFocus();
                 await vi.advanceTimersByTimeAsync(300);
@@ -132,7 +151,8 @@ it.each(cases.flatMap((item) => [390, 1280].map((width) => ({ ...item, width }))
                 expect(panel).not.toBeInTheDocument();
                 expect(target.querySelector('.offcanvas-backdrop')).toBeNull();
                 expect(document.body).not.toHaveAttribute('data-scrollbar-lock-count');
-                expect(toggler).not.toHaveAttribute('aria-controls');
+                if (explicitControls) expect(toggler).toHaveAttribute('aria-controls', explicitControls);
+                else expect(toggler).not.toHaveAttribute('aria-controls');
                 expect(toggler).toHaveAttribute('aria-expanded', 'false');
 
                 toggler.click();

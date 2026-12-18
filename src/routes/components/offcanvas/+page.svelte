@@ -409,6 +409,13 @@
             still unmounts the content. <strong>Leave the option off for forms.</strong> CSS-hidden controls still participate in native validation
             and <code>FormData</code>, so an empty required field can block submission before the panel first opens.
         </p>
+        <p>
+            A bound <code>elementRef</code> points to the mounted panel and clears when it unmounts. While closed, the panel may be absent. After
+            hydration, <code>Navbar.Toggler</code> automatically includes the panel ID in <code>aria-controls</code> while the panel is mounted. For a
+            server-rendered association, give the panel an explicit <code>id</code> and pass that ID as <code>aria-controls</code> on the toggler. This
+            override persists even when the panel unmounts. Bootstrap hides the toggler when the Navbar expands inline. On narrow screens, toggling requires
+            JavaScript.
+        </p>
 
         <div class="card mb-3">
             <div class="card-body">

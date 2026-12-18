@@ -179,6 +179,22 @@ describe('Navbar Offcanvas ownership', () => {
         expect(toggler).toHaveAttribute('aria-controls', 'consumer-target');
     });
 
+    it('keeps the initially mounted responsive panel first when siblings register on open', async () => {
+        mockMatchMedia(390);
+        const { getByTestId, rerender } = render(OffcanvasNavbarTest, {
+            id: 'panel',
+            renderResponsiveContent: true,
+            renderCollapse: true,
+            renderFollowingCollapse: true
+        });
+        const toggler = getByTestId('navbar-toggler');
+        expect(toggler).toHaveAttribute('aria-controls', 'panel');
+        await fireEvent.click(toggler);
+        await waitFor(() => expect(toggler).toHaveAttribute('aria-controls', 'panel fallback-collapse following-collapse'));
+        await rerender({ id: 'renamed' });
+        expect(toggler).toHaveAttribute('aria-controls', 'renamed fallback-collapse following-collapse');
+    });
+
     it('references all controlled panels across collapse removal and remount', async () => {
         const user = userEvent.setup();
         const onShown = vi.fn();
