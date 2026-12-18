@@ -34,6 +34,8 @@ Build hidden sidebars into your project for navigation, shopping carts, and more
 ```
 
 #### Responsive offcanvas
+Bootstrap controls initial visibility before hydration. Responsive children mount even on narrow screens,
+then unmount after dismissal as usual.
 ```svelte
 <Offcanvas.Root showOnBreakpoint="lg">...</Offcanvas.Root>
 ```
@@ -86,8 +88,8 @@ containing document. Closed-shadow internals, complex slots, cross-origin intern
         type OverlayStackEntry
     } from '$lib/common/overlay-stack.js';
     import { acquireBodyScrollLock, releaseBodyScrollLock } from '$lib/common/scrollbar.js';
-    import { onDestroy, onMount, tick } from 'svelte';
-    import { fade, fly } from 'svelte/transition';
+    import { onDestroy, onMount, tick, untrack } from 'svelte';
+    import { fade, fly, type FlyParams } from 'svelte/transition';
     import type { Offcanvas as OffcanvasTypes } from './index.js';
 
     // Generate a unique ID for the offcanvas element, in case one is not provided...
@@ -582,16 +584,51 @@ containing document. Closed-shadow internals, complex slots, cross-origin intern
             rootState.toggleIsShown();
         }
     }
+
+    // Bootstrap lays out the initial responsive content before the viewport is known.
+    // After its first display, return to the normal conditional mount and Svelte outro.
+    let initiallyClosed = $state(untrack(() => rootState.isResponsive && !rootState.isShown));
+    $effect(() => {
+        if (!initiallyClosed || (rootState.isResponsive && !rootState.isShown)) return;
+        initiallyClosed = false;
+        if (rootState.isShown && !rootState.isMediaQueryMatched && panelElement) {
+            void enterExistingPanel(panelElement);
+        }
+    });
+
+    // Adding .show to an existing panel starts Bootstrap's transform transition.
+    // Svelte only sends intro events when inserting a new element.
+    let entering = false;
+    let reverseSlide = false;
+
+    async function enterExistingPanel(panel: HTMLElement) {
+        entering = true;
+        panel.dispatchEvent(new CustomEvent('introstart'));
+        await tick();
+        const slide = panel.getAnimations().find((animation) => 'transitionProperty' in animation && animation.transitionProperty === 'transform');
+        if (slide) await slide.finished.catch(noop);
+        if (entering && mounted && panelElement === panel && rootState.isShown && !rootState.isMediaQueryMatched) {
+            panel.dispatchEvent(new CustomEvent('introend'));
+        }
+        entering = false;
+    }
+
     const showTransition = initialShow(
         () => rootState.isShown && !rootState.isMediaQueryMatched,
         () => panelElement,
-        fly
+        (node, params: FlyParams) => {
+            // If dismissed mid-slide, let Bootstrap reverse from its current position.
+            // A fly here would add another full translation to the partial transform.
+            reverseSlide = entering;
+            entering = false;
+            return reverseSlide ? { duration: params.duration } : fly(node, params);
+        }
     );
 </script>
 
 <svelte:body on:mousedown={handleBackdropMouseDown} />
 
-{#if rootState.isShown}
+{#if rootState.isShown || (initiallyClosed && rootState.isResponsive)}
     <div
         {@attach () => rootState.registerControlledPanel()}
         bind:this={() => panelElement, setPanelElement}
@@ -599,7 +636,7 @@ containing document. Closed-shadow internals, complex slots, cross-origin intern
         {id}
         style:z-index={overlayZIndex}
         tabindex="-1"
-        transition:showTransition={{ duration: rootState.transitionDuration, x: flyX, y: flyY, opacity: 1 }}
+        transition:showTransition={{ duration: initiallyClosed ? 0 : rootState.transitionDuration, x: flyX, y: flyY, opacity: 1 }}
         {...restOfProps}
         aria-labelledby={restOfProps['aria-labelledby'] !== undefined
             ? restOfProps['aria-labelledby']
@@ -610,6 +647,7 @@ containing document. Closed-shadow internals, complex slots, cross-origin intern
                 : undefined}
         aria-modal={rootState.isShown && !rootState.isMediaQueryMatched && isFocusModal ? true : undefined}
         onintrostart={(event) => {
+            if (reverseSlide) event.currentTarget.classList.remove('hiding');
             onShow.call(event.currentTarget, event);
             onIntroStart?.call(event.currentTarget, event);
         }}
@@ -618,10 +656,14 @@ containing document. Closed-shadow internals, complex slots, cross-origin intern
             onIntroEnd?.call(event.currentTarget, event);
         }}
         onoutrostart={(event) => {
+            // Removing a breakpoint from a still-closed panel is not a dismissal.
+            if (initiallyClosed) return;
+            if (reverseSlide) event.currentTarget.classList.add('hiding');
             onHide.call(event.currentTarget, event);
             onOutroStart?.call(event.currentTarget, event);
         }}
         onoutroend={(event) => {
+            if (initiallyClosed) return;
             handleOnHidden(event);
             onOutroEnd?.call(event.currentTarget, event);
         }}

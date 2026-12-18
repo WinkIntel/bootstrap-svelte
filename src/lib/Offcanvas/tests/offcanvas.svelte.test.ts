@@ -237,7 +237,7 @@ describe('Offcanvas Component', () => {
 
             expect(toggler).toHaveAttribute('aria-expanded', 'false');
             expect(toggler).toHaveClass('collapsed');
-            expect(screen.queryByTestId('navbar-offcanvas')).not.toBeInTheDocument();
+            expect(screen.getByTestId('navbar-offcanvas')).not.toHaveClass('show');
 
             await user.click(toggler);
             await waitFor(() => expect(onShown).toHaveBeenCalledTimes(1));
@@ -307,6 +307,49 @@ describe('Offcanvas Component', () => {
     });
 
     describe('changing responsive breakpoints', () => {
+        it('reverses a first responsive slide without completing the interrupted show or losing the opener', async () => {
+            vi.useFakeTimers();
+            const opener = document.createElement('button');
+            document.body.append(opener);
+            try {
+                opener.focus();
+                const events: string[] = [];
+                const { rerender, getByTestId } = render(Offcanvas.Root, {
+                    'data-testid': 'panel',
+                    showOnBreakpoint: 'lg',
+                    onShow(event) {
+                        events.push('show');
+                        (event.currentTarget as HTMLElement).focus();
+                    },
+                    onShown: () => events.push('shown'),
+                    onHide: () => events.push('hide'),
+                    onHidden: () => events.push('hidden')
+                });
+                const panel = getByTestId('panel');
+                // Give the test animation the same pending completion as Bootstrap's CSS transition.
+                Object.assign(panel.animate([], { duration: 300 }), { transitionProperty: 'transform' });
+                await rerender({ isShown: true });
+                await vi.advanceTimersByTimeAsync(80);
+                expect(events).toEqual(['show']);
+                await rerender({ isShown: false });
+                await vi.advanceTimersByTimeAsync(80);
+                expect(opener).toHaveFocus();
+                expect(panel).toHaveClass('show', 'hiding');
+                await rerender({ isShown: true });
+                await vi.advanceTimersByTimeAsync(400);
+                expect(events).toEqual(['show', 'hide', 'show', 'shown']);
+                expect(panel).not.toHaveClass('hiding');
+                expect(document.body).toHaveAttribute('data-scrollbar-lock-count', '1');
+                await rerender({ isShown: false });
+                await vi.advanceTimersByTimeAsync(400);
+                expect(events).toEqual(['show', 'hide', 'show', 'shown', 'hide', 'hidden']);
+                expect(document.body).not.toHaveAttribute('data-scrollbar-lock-count');
+            } finally {
+                opener.remove();
+                vi.useRealTimers();
+            }
+        });
+
         it('hides an implicitly shown offcanvas when its matched breakpoint is cleared', async () => {
             mockMatchMedia({ [lgQuery]: true });
             const { rerender } = render(Offcanvas.Root, { props: { 'data-testid': 'responsive-panel', showOnBreakpoint: 'lg' } });
@@ -340,14 +383,18 @@ describe('Offcanvas Component', () => {
 
         it('ignores the cleared query and resumes responsive behavior with a new breakpoint', async () => {
             const { emit: setMatch } = mockMatchMedia();
-            const { rerender } = render(Offcanvas.Root, { props: { 'data-testid': 'responsive-panel', showOnBreakpoint: 'lg' } });
-            expect(screen.queryByTestId('responsive-panel')).not.toBeInTheDocument();
+            const onHide = vi.fn();
+            const onHidden = vi.fn();
+            const { rerender } = render(Offcanvas.Root, { props: { 'data-testid': 'responsive-panel', showOnBreakpoint: 'lg', onHide, onHidden } });
+            expect(screen.getByTestId('responsive-panel')).not.toHaveClass('show');
 
             await rerender({ showOnBreakpoint: undefined });
             setMatch(lgQuery, true);
             await tick();
             expect(screen.queryByTestId('responsive-panel')).not.toBeInTheDocument();
 
+            expect(onHide).not.toHaveBeenCalled();
+            expect(onHidden).not.toHaveBeenCalled();
             await rerender({ showOnBreakpoint: 'md' });
             expect(screen.queryByTestId('responsive-panel')).not.toBeInTheDocument();
             setMatch(mdQuery, true);

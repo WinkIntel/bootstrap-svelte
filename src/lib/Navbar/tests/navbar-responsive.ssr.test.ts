@@ -23,6 +23,7 @@ describe('Navbar responsive SSR', () => {
         const { body } = render(NavbarResponsiveTest, { props: { expandOnBreakpoint: 'lg' } });
         expect(body).toContain('navbar-expand-lg');
         expect(body).toContain('aria-expanded="false"');
-        expect(body).not.toContain('data-testid="responsive-offcanvas"');
+        expect(body).not.toContain('data-testid="responsive-collapse"');
+        expect(body).toContain('class="offcanvas offcanvas-start"');
     });
 });

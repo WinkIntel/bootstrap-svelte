@@ -2,6 +2,12 @@
 
 All notable changes to Bootstrap Svelte will be documented in this file.
 
+## Unreleased
+
+### Fixed
+
+- Responsive Offcanvas content now renders on the server, including inside Navbar, so Bootstrap can display it inline on wide screens before hydration ([#72](https://github.com/WinkIntel/bootstrap-svelte/issues/72)). Children mount on initial render even on narrow screens and still unmount after dismissal.
+
 ## 2.5.0 — 2026-12-16
 
 ### Added

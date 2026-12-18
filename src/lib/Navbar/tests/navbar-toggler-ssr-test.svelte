@@ -9,7 +9,7 @@
     <Navbar.Collapse id="generated-collapse">Content</Navbar.Collapse>
 </Navbar.Root>
 
-<Navbar.Root expandOnBreakpoint="lg">
+<Navbar.Root expandOnBreakpoint={false}>
     <Offcanvas.Root id="absent-offcanvas">Panel</Offcanvas.Root>
     <Navbar.Toggler id="offcanvas-toggler">Offcanvas menu</Navbar.Toggler>
 </Navbar.Root>
