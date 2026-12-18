@@ -4,6 +4,7 @@ import '@testing-library/jest-dom/vitest';
 import { render } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import logoUrl from '../../docs/design-assets/07A-side-by-side.svg?url';
 import Layout from './+layout.svelte';
 
 const state = vi.hoisted(() => ({ pathname: '/components/button' }));
@@ -83,6 +84,13 @@ describe('+layout.svelte head metadata', () => {
 });
 
 describe('+layout.svelte chrome', () => {
+    test('shows the decorative logo in the documentation home link', () => {
+        const { getByRole } = renderLayout('/components/button');
+        const home = getByRole('link', { name: 'Bootstrap Svelte home' });
+        expect(home).toHaveAttribute('href', '/');
+        expect(home.querySelector('img[alt=""]')).toHaveAttribute('src', logoUrl);
+    });
+
     test('does not render any visible breadcrumb container on the home page', () => {
         const { container } = renderLayout('/');
         expect(container.querySelector('.wk-breadcrumbs')).not.toBeInTheDocument();

@@ -3,6 +3,7 @@
     import { page } from '$app/state';
     import { Button, Dropdown } from '$lib/index.js';
     import { onMount, tick, type Snippet } from 'svelte';
+    import logoUrl from '../../docs/design-assets/07A-side-by-side.svg?url';
     import { buildHeadMeta } from './(common)/head-meta.js';
     import routeJson from './(common)/routes.json' with { type: 'json' };
     import { getBreadcrumbs, getPageMeta, site } from './(common)/site.js';
@@ -361,7 +362,7 @@
         tabindex="-1">
         <div class="wk-brand-card">
             <a class="wk-brand-mark" href="/" aria-label="Bootstrap Svelte home">
-                <span class="wk-brand-icon">BS</span>
+                <img class="wk-brand-icon" src={logoUrl} alt="" width="40" height="40" />
                 <span>
                     <span class="wk-brand-title">Bootstrap Svelte</span>
                     <span class="wk-brand-subtitle">Svelte 5 components</span>
@@ -736,17 +737,8 @@
     }
 
     .wk-brand-icon {
-        align-items: center;
-        background: var(--wk-gradient-brand);
-        border-radius: 0.85rem;
-        box-shadow: 0 6px 16px -6px rgba(94, 44, 237, 0.55);
-        color: #fff;
-        display: inline-flex;
-        font-size: 0.95rem;
-        font-weight: 800;
+        flex-shrink: 0;
         height: 2.5rem;
-        justify-content: center;
-        letter-spacing: -0.05em;
         width: 2.5rem;
     }
 
