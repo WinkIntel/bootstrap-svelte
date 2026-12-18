@@ -2,6 +2,12 @@
 
 All notable changes to Bootstrap Svelte will be documented in this file.
 
+## Unreleased
+
+### Added
+
+- Opt in to server-rendered navigation with `Offcanvas.Root`’s new `renderResponsiveContent` prop ([#72](https://github.com/WinkIntel/bootstrap-svelte/issues/72)). With a positive breakpoint set directly or inherited from Navbar, Bootstrap can display the panel inline before hydration. The default is `false`. Opting in mounts content even on narrow screens, where CSS-hidden fields still participate in validation and `FormData`. Dismissal still unmounts the panel.
+
 ## 2.5.0 — 2026-12-16
 
 ### Added

@@ -187,6 +187,12 @@ export class OffcanvasRootState {
         }
     }
 
+    get isResponsive(): boolean {
+        // Bootstrap styles inherited panels with .navbar-expand-* .offcanvas.
+        const navbar = this.#navbarRootState;
+        return !!this.showOnBreakpoint || (!!navbar?.expandOnBreakpoint && !navbar.alwaysExpanded);
+    }
+
     get isShown(): boolean {
         return (this.#navbarRootState?.explicitExpanded ?? this.#isShown) || this.isMediaQueryMatched;
     }

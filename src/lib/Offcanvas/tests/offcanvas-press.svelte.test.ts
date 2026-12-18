@@ -53,21 +53,27 @@ describe('Offcanvas panel press containment', () => {
         expect(onHidePrevented).not.toHaveBeenCalled();
     });
 
-    it('preserves bind:elementRef across panel mount, dismissal, reopening, and component removal', async () => {
+    it.each([false, true])('tracks the mounted panel with bind:elementRef (initial responsive content: %s)', async (renderResponsiveContent) => {
+        mockMatchMedia(390);
         const onReference = vi.fn();
-        const { rerender } = render(OffcanvasRefTest, { onReference });
+        const { rerender } = render(OffcanvasRefTest, { onReference, renderResponsiveContent, isShown: !renderResponsiveContent });
         const originalPanel = screen.getByTestId('bound-panel');
         await waitFor(() => expect(onReference).toHaveBeenLastCalledWith(originalPanel));
+        if (renderResponsiveContent) {
+            expect(originalPanel).not.toHaveClass('show');
+            await rerender({ isShown: true });
+            expect(originalPanel).toHaveClass('show');
+        }
         await rerender({ isShown: false });
         await waitFor(() => expect(screen.queryByTestId('bound-panel')).not.toBeInTheDocument());
-        await waitFor(() => expect(onReference.mock.lastCall?.[0]).toBeFalsy());
+        await waitFor(() => expect(onReference).toHaveBeenLastCalledWith(null));
         await rerender({ isShown: true });
         await waitFor(() => expect(screen.getByTestId('bound-panel')).toBeInTheDocument());
         const reopenedPanel = screen.getByTestId('bound-panel');
         expect(reopenedPanel).not.toBe(originalPanel);
         await waitFor(() => expect(onReference).toHaveBeenLastCalledWith(reopenedPanel));
         await rerender({ renderPanel: false });
-        await waitFor(() => expect(onReference.mock.lastCall?.[0]).toBeFalsy());
+        await waitFor(() => expect(onReference).toHaveBeenLastCalledWith(null));
     });
 
     // No-backdrop is an early-return baseline, not coverage of the containment guard.

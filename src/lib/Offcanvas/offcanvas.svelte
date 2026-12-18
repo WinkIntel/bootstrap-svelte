@@ -34,8 +34,10 @@ Build hidden sidebars into your project for navigation, shopping carts, and more
 ```
 
 #### Responsive offcanvas
+For plain navigation, opt in to let Bootstrap display the panel inline before hydration.
+Leave this off for forms. CSS-hidden fields still participate in validation and FormData.
 ```svelte
-<Offcanvas.Root showOnBreakpoint="lg">...</Offcanvas.Root>
+<Offcanvas.Root showOnBreakpoint="lg" renderResponsiveContent>...</Offcanvas.Root>
 ```
 
 ### Lifecycle callbacks and accessibility
@@ -58,12 +60,13 @@ containing document. Closed-shadow internals, complex slots, cross-origin intern
 - `children` (slot): Content to display inside the offcanvas.
 - `class` (string): Optional. Additional CSS classes.
 - `dir` (string): Optional. Text direction ('ltr' or 'rtl').
-- `elementRef` (HTMLElement): Optional. Reference to the offcanvas DOM element.
+- `elementRef` (HTMLElement | null): References the mounted panel and clears on unmount. A closed panel may be absent.
 - `id` (string): Optional. ID for the offcanvas element.
 - `isBodyScrollable` (boolean): Optional. Enables body scrolling when offcanvas is open.
 - `isKeyboardDismissible` (boolean): Optional. Enables dismissing the offcanvas on Escape key press.
 - `isShown` (boolean): Optional. Controls whether the offcanvas is visible.
 - `placement` (string): Optional. Position of the offcanvas ('start', 'end', 'top', 'bottom').
+- `renderResponsiveContent` (boolean): Defaults to false. Initially render closed content for a positive breakpoint set here or inherited from Navbar. Dismissal still unmounts it.
 - `showOnBreakpoint` (string): Optional. Show inline at or above a positive minimum (stock 'sm' through 'xxl'). Types exclude TypeOverrides.zeroBreakpoint ('xs' by default). Omit to inherit a parent Navbar's mode or keep a standalone overlay. A zero width acts like omission at runtime.
 - `triggerElements` (readonly Element array | null): Optional. DOM references to consumer-controlled triggers; null/undefined entries are allowed. A null list means no triggers. Enabled primary presses leave visibility to the consumer click handler. Remove a reference to revoke ownership; detached nodes are ignored. Does not set ARIA or stacking styles.
 - `useBackdrop` (boolean): Optional. Controls whether to show a backdrop when the offcanvas is open.
@@ -86,9 +89,10 @@ containing document. Closed-shadow internals, complex slots, cross-origin intern
         type OverlayStackEntry
     } from '$lib/common/overlay-stack.js';
     import { acquireBodyScrollLock, releaseBodyScrollLock } from '$lib/common/scrollbar.js';
-    import { onDestroy, onMount, tick } from 'svelte';
-    import { fade, fly } from 'svelte/transition';
+    import { onDestroy, onMount, tick, untrack } from 'svelte';
+    import { fade, fly, type FlyParams } from 'svelte/transition';
     import type { Offcanvas as OffcanvasTypes } from './index.js';
+    import { slideDuration, waitForSlide } from './responsive-slide.js';
 
     // Generate a unique ID for the offcanvas element, in case one is not provided...
     const uid: string = $props.id();
@@ -103,6 +107,7 @@ containing document. Closed-shadow internals, complex slots, cross-origin intern
         isKeyboardDismissible = true,
         isShown = false,
         placement = 'start',
+        renderResponsiveContent = false,
         showOnBreakpoint,
         triggerElements = [],
         useBackdrop = true,
@@ -525,6 +530,7 @@ containing document. Closed-shadow internals, complex slots, cross-origin intern
     // scrolling...
     onDestroy(() => {
         mounted = false;
+        entering?.abort();
         leaveOverlay();
         if (holdsScrollLock && bodyElement) {
             releaseBodyScrollLock(bodyElement);
@@ -582,16 +588,54 @@ containing document. Closed-shadow internals, complex slots, cross-origin intern
             rootState.toggleIsShown();
         }
     }
+
+    // Bootstrap lays out the initial responsive content before the viewport is known.
+    // After its first display, return to the normal conditional mount and Svelte outro.
+    let initiallyClosed = $state(untrack(() => renderResponsiveContent && rootState.isResponsive && !rootState.isShown));
+    $effect(() => {
+        if (!initiallyClosed || (rootState.isResponsive && !rootState.isShown)) return;
+        initiallyClosed = false;
+        if (rootState.isShown && !rootState.isMediaQueryMatched && panelElement) {
+            void enterExistingPanel(panelElement);
+        }
+    });
+
+    // Adding .show to an existing panel starts Bootstrap's transform transition.
+    // Svelte only sends intro events when inserting a new element.
+    let entering: AbortController | undefined;
+    let reverseSlide = false;
+
+    async function enterExistingPanel(panel: HTMLElement) {
+        const controller = new AbortController();
+        entering = controller;
+        panel.dispatchEvent(new CustomEvent('introstart'));
+        await tick();
+        if (!controller.signal.aborted) await waitForSlide(panel, controller.signal);
+        entering = undefined;
+        if (!controller.signal.aborted && mounted && panelElement === panel && rootState.isShown && !rootState.isMediaQueryMatched) {
+            panel.dispatchEvent(new CustomEvent('introend'));
+        }
+    }
+
     const showTransition = initialShow(
         () => rootState.isShown && !rootState.isMediaQueryMatched,
         () => panelElement,
-        fly
+        (node, params: FlyParams) => {
+            // If dismissed mid-slide, let Bootstrap reverse from its current position.
+            // A fly here would add another full translation to the partial transform.
+            reverseSlide = !!entering;
+            if (!entering) return fly(node, params);
+            entering.abort();
+            entering = undefined;
+            node.classList.add('hiding');
+            return { duration: slideDuration(node) };
+        }
     );
 </script>
 
 <svelte:body on:mousedown={handleBackdropMouseDown} />
 
-{#if rootState.isShown}
+{#if rootState.isShown || (initiallyClosed && rootState.isResponsive)}
     <div
         {@attach () => rootState.registerControlledPanel()}
         bind:this={() => panelElement, setPanelElement}
@@ -599,7 +643,7 @@ containing document. Closed-shadow internals, complex slots, cross-origin intern
         {id}
         style:z-index={overlayZIndex}
         tabindex="-1"
-        transition:showTransition={{ duration: rootState.transitionDuration, x: flyX, y: flyY, opacity: 1 }}
+        transition:showTransition={{ duration: initiallyClosed ? 0 : rootState.transitionDuration, x: flyX, y: flyY, opacity: 1 }}
         {...restOfProps}
         aria-labelledby={restOfProps['aria-labelledby'] !== undefined
             ? restOfProps['aria-labelledby']
@@ -610,6 +654,7 @@ containing document. Closed-shadow internals, complex slots, cross-origin intern
                 : undefined}
         aria-modal={rootState.isShown && !rootState.isMediaQueryMatched && isFocusModal ? true : undefined}
         onintrostart={(event) => {
+            if (reverseSlide) event.currentTarget.classList.remove('hiding');
             onShow.call(event.currentTarget, event);
             onIntroStart?.call(event.currentTarget, event);
         }}
@@ -618,10 +663,15 @@ containing document. Closed-shadow internals, complex slots, cross-origin intern
             onIntroEnd?.call(event.currentTarget, event);
         }}
         onoutrostart={(event) => {
+            // Removing a breakpoint from a still-closed panel is not a dismissal.
+            if (initiallyClosed) return;
+            // Svelte reuses the transition config if a rapid reopen is interrupted again.
+            if (reverseSlide) event.currentTarget.classList.add('hiding');
             onHide.call(event.currentTarget, event);
             onOutroStart?.call(event.currentTarget, event);
         }}
         onoutroend={(event) => {
+            if (initiallyClosed) return;
             handleOnHidden(event);
             onOutroEnd?.call(event.currentTarget, event);
         }}

@@ -8,6 +8,7 @@
         onInsideClick,
         useBackdrop = false,
         showOnBreakpoint,
+        renderResponsiveContent,
         isShown,
         id,
         ariaControls,
@@ -17,7 +18,10 @@
         renderToggler = true,
         renderCollapse = false,
         renderFollowingCollapse = false
-    }: Pick<Offcanvas.RootProps, 'id' | 'onShown' | 'onHidden' | 'onHidePrevented' | 'useBackdrop' | 'showOnBreakpoint' | 'isShown'> & {
+    }: Pick<
+        Offcanvas.RootProps,
+        'id' | 'onShown' | 'onHidden' | 'onHidePrevented' | 'useBackdrop' | 'showOnBreakpoint' | 'renderResponsiveContent' | 'isShown'
+    > & {
         onInsideClick?: () => void;
         ariaControls?: string;
         togglerDisabled?: boolean;
@@ -41,7 +45,16 @@
             <Navbar.Collapse id="fallback-collapse">Fallback</Navbar.Collapse>
         {/if}
         {#if renderOffcanvas}
-            <Offcanvas.Root {id} {isShown} {useBackdrop} {showOnBreakpoint} {onShown} {onHidden} {onHidePrevented} data-testid="navbar-offcanvas">
+            <Offcanvas.Root
+                {id}
+                {isShown}
+                {useBackdrop}
+                {showOnBreakpoint}
+                {renderResponsiveContent}
+                {onShown}
+                {onHidden}
+                {onHidePrevented}
+                data-testid="navbar-offcanvas">
                 <Offcanvas.Header isDismissible={true}><Offcanvas.Title>Menu</Offcanvas.Title></Offcanvas.Header>
                 <Offcanvas.Body><button onclick={onInsideClick} data-testid="navbar-inside-action">Inside action</button></Offcanvas.Body>
             </Offcanvas.Root>

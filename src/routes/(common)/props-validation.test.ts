@@ -88,7 +88,7 @@ describe('showcase props validation', () => {
         }
         expect(errors).toEqual([]);
         expect(tables).toBe(84);
-        expect(rows).toBe(440);
+        expect(rows).toBe(441);
         expect(covered).toMatchInlineSnapshot(`
           {
             "/components/accordion": {
@@ -152,7 +152,7 @@ describe('showcase props validation', () => {
               "tables": 7,
             },
             "/components/offcanvas": {
-              "rows": 24,
+              "rows": 25,
               "tables": 4,
             },
             "/components/pagination": {
@@ -339,7 +339,7 @@ ${'#'.repeat(level)} Events
             return result.errors.map((error) => `${relative(root, file)}: ${error}`);
         });
         expect(errors).toEqual([]);
-        expect(total).toEqual({ blocks: 114, props: 653 });
+        expect(total).toEqual({ blocks: 114, props: 654 });
         expect(validateHover(readFileSync(join(root, 'src/lib/Form/form-feedback.svelte'), 'utf8'))).toEqual({
             blocks: 1,
             props: 5,
