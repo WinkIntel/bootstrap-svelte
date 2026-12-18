@@ -137,7 +137,7 @@ describe('Navbar Offcanvas ownership', () => {
         const onHidden = vi.fn();
         const { getByTestId, queryByTestId, rerender } = render(OffcanvasNavbarTest, { props: { onShown, onHidden } });
         const toggler = getByTestId('navbar-toggler');
-        expectControls(toggler, [getByTestId('navbar-offcanvas').id]);
+        expect(toggler).not.toHaveAttribute('aria-controls');
         await user.click(toggler);
         await waitFor(() => expect(onShown).toHaveBeenCalledTimes(1));
         const generatedId = getByTestId('navbar-offcanvas').id;
@@ -186,7 +186,7 @@ describe('Navbar Offcanvas ownership', () => {
             props: { id: 'panel', renderCollapse: true, onShown }
         });
         const toggler = getByTestId('navbar-toggler');
-        expectControls(toggler, ['panel']);
+        expectControls(toggler, []);
         await user.click(toggler);
         await waitFor(() => expect(onShown).toHaveBeenCalledTimes(1));
         expectControls(toggler, ['fallback-collapse', 'panel']);
@@ -233,8 +233,8 @@ describe('Navbar Offcanvas ownership', () => {
         const second = render(OffcanvasNavbarTest, { props: { id: 'second-panel' } });
         const firstToggler = within(first.container).getByTestId('navbar-toggler');
         const secondToggler = within(second.container).getByTestId('navbar-toggler');
-        expectControls(firstToggler, ['first-panel']);
-        expectControls(secondToggler, ['second-panel']);
+        expectControls(firstToggler, []);
+        expectControls(secondToggler, []);
         await user.click(firstToggler);
         await waitFor(() => expect(onShown).toHaveBeenCalledTimes(1));
         expectControls(firstToggler, ['first-panel']);

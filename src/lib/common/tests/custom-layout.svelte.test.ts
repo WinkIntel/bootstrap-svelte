@@ -16,14 +16,13 @@ describe('custom Bootstrap layout', () => {
         expect(screen.getByRole('tablist')).toHaveAttribute('aria-orientation', 'vertical');
         expect(container.querySelector('nav')).toHaveClass('navbar-expand-wide');
         expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'false');
-        expect(screen.getByTestId('explicit').className).toBe('offcanvas-wide offcanvas-start');
-        expect(screen.getByTestId('inherited').className).toBe('offcanvas offcanvas-start');
+        expect(screen.queryByTestId('explicit')).toBeNull();
         const stock = render(Col, { sizing: 16 as never, offset: 15 as never });
         expect(stock.container.firstElementChild?.className).toBe('col');
 
         viewport.setWidth(940);
-        await waitFor(() => expect(screen.getByTestId('explicit')).toHaveClass('offcanvas-wide', 'show'));
-        expect(screen.getByTestId('inherited')).toHaveClass('offcanvas', 'show');
+        await waitFor(() => expect(screen.getByTestId('explicit')).toHaveClass('offcanvas-wide'));
+        expect(screen.getByTestId('inherited')).toHaveClass('offcanvas');
         expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'true');
 
         await rerender({ layout: { gridColumns: 8, gridBreakpoints: { phone: 0, wide: 1100 } } });

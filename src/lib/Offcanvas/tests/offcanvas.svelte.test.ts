@@ -237,7 +237,7 @@ describe('Offcanvas Component', () => {
 
             expect(toggler).toHaveAttribute('aria-expanded', 'false');
             expect(toggler).toHaveClass('collapsed');
-            expect(screen.getByTestId('navbar-offcanvas')).not.toHaveClass('show');
+            expect(screen.queryByTestId('navbar-offcanvas')).not.toBeInTheDocument();
 
             await user.click(toggler);
             await waitFor(() => expect(onShown).toHaveBeenCalledTimes(1));
@@ -317,6 +317,7 @@ describe('Offcanvas Component', () => {
                 const { rerender, getByTestId } = render(Offcanvas.Root, {
                     'data-testid': 'panel',
                     showOnBreakpoint: 'lg',
+                    renderResponsiveContent: true,
                     onShow(event) {
                         events.push('show');
                         (event.currentTarget as HTMLElement).focus();
@@ -348,6 +349,18 @@ describe('Offcanvas Component', () => {
                 opener.remove();
                 vi.useRealTimers();
             }
+        });
+
+        it('removes initially rendered content without a dismissal when the breakpoint is cleared', async () => {
+            mockMatchMedia(390);
+            const onHide = vi.fn();
+            const onHidden = vi.fn();
+            const { rerender, container } = render(Offcanvas.Root, { showOnBreakpoint: 'lg', renderResponsiveContent: true, onHide, onHidden });
+            expect(container.querySelector('.offcanvas-lg')).not.toHaveClass('show');
+            await rerender({ showOnBreakpoint: undefined });
+            expect(container.querySelector('.offcanvas, .offcanvas-lg')).toBeNull();
+            expect(onHide).not.toHaveBeenCalled();
+            expect(onHidden).not.toHaveBeenCalled();
         });
 
         it('hides an implicitly shown offcanvas when its matched breakpoint is cleared', async () => {
@@ -383,18 +396,14 @@ describe('Offcanvas Component', () => {
 
         it('ignores the cleared query and resumes responsive behavior with a new breakpoint', async () => {
             const { emit: setMatch } = mockMatchMedia();
-            const onHide = vi.fn();
-            const onHidden = vi.fn();
-            const { rerender } = render(Offcanvas.Root, { props: { 'data-testid': 'responsive-panel', showOnBreakpoint: 'lg', onHide, onHidden } });
-            expect(screen.getByTestId('responsive-panel')).not.toHaveClass('show');
+            const { rerender } = render(Offcanvas.Root, { props: { 'data-testid': 'responsive-panel', showOnBreakpoint: 'lg' } });
+            expect(screen.queryByTestId('responsive-panel')).not.toBeInTheDocument();
 
             await rerender({ showOnBreakpoint: undefined });
             setMatch(lgQuery, true);
             await tick();
             expect(screen.queryByTestId('responsive-panel')).not.toBeInTheDocument();
 
-            expect(onHide).not.toHaveBeenCalled();
-            expect(onHidden).not.toHaveBeenCalled();
             await rerender({ showOnBreakpoint: 'md' });
             expect(screen.queryByTestId('responsive-panel')).not.toBeInTheDocument();
             setMatch(mdQuery, true);

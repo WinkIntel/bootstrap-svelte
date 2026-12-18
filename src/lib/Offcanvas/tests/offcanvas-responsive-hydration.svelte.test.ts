@@ -5,17 +5,28 @@ import { flushSync, hydrate, tick, unmount } from 'svelte';
 import { createServer } from 'vite';
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import NavbarPanel from './offcanvas-navbar-test.svelte';
+import ResponsiveForm from './offcanvas-responsive-form-test.svelte';
 import Standalone from './offcanvas-xs-test.svelte';
 
 const cases = [
-    { name: 'standalone', file: 'offcanvas-xs-test.svelte', Fixture: Standalone, props: { showOnBreakpoint: 'lg' } },
-    { name: 'explicit Navbar', file: 'offcanvas-navbar-test.svelte', Fixture: NavbarPanel, props: { showOnBreakpoint: 'lg', useBackdrop: true } },
+    { name: 'standalone', file: 'offcanvas-xs-test.svelte', Fixture: Standalone, props: { renderResponsiveContent: true, showOnBreakpoint: 'lg' } },
+    {
+        name: 'explicit Navbar',
+        file: 'offcanvas-navbar-test.svelte',
+        Fixture: NavbarPanel,
+        props: { renderResponsiveContent: true, showOnBreakpoint: 'lg', useBackdrop: true }
+    },
     {
         name: 'inherited Navbar',
         file: 'offcanvas-navbar-test.svelte',
         Fixture: NavbarPanel,
-        props: { showOnBreakpoint: undefined, useBackdrop: true }
+        props: { renderResponsiveContent: true, showOnBreakpoint: undefined, useBackdrop: true }
     }
+] as const;
+const forms = [
+    { name: 'default', initiallyPresent: false, props: {} },
+    { name: 'disabled', initiallyPresent: false, props: { renderResponsiveContent: false } },
+    { name: 'opted in', initiallyPresent: true, props: { renderResponsiveContent: true } }
 ] as const;
 const html = new Map<string, string>();
 beforeAll(async () => {
@@ -28,7 +39,7 @@ beforeAll(async () => {
     });
     try {
         const { render } = await server.ssrLoadModule('svelte/server');
-        for (const { name, file, props } of cases) {
+        for (const { name, file, props } of [...cases, ...forms.map((item) => ({ ...item, file: 'offcanvas-responsive-form-test.svelte' }))]) {
             const { default: Fixture } = await server.ssrLoadModule(resolve(import.meta.dirname, file));
             html.set(name, render(Fixture, { props }).body);
         }
@@ -38,6 +49,34 @@ beforeAll(async () => {
 }, 30000);
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
+
+it.each(forms)('tracks native form participation on mobile ($name)', async ({ name, props, initiallyPresent }) => {
+    mockMatchMedia(390);
+    const target = document.createElement('div');
+    target.innerHTML = html.get(name)!;
+    document.body.append(target);
+    const instance = hydrate(ResponsiveForm, { target, props, recover: false });
+    try {
+        await vi.advanceTimersByTimeAsync(400);
+        const form = target.querySelector('form')!;
+        function expectFields(includesDrawer: boolean) {
+            expect({ valid: form.checkValidity(), fields: Object.fromEntries(new FormData(form)) }).toEqual({
+                valid: !includesDrawer,
+                fields: includesDrawer ? { visible: 'ready', drawerField: '' } : { visible: 'ready' }
+            });
+        }
+        expectFields(initiallyPresent);
+        form.querySelector('button')!.click();
+        await vi.advanceTimersByTimeAsync(400);
+        expectFields(true);
+        form.querySelector<HTMLButtonElement>('.btn-close')!.click();
+        await vi.advanceTimersByTimeAsync(400);
+        expectFields(false);
+    } finally {
+        await unmount(instance);
+        target.remove();
+    }
+});
 
 it.each(cases.flatMap((item) => [390, 1280].map((width) => ({ ...item, width }))))(
     'hydrates closed $name at $width px without replacing panel content',
@@ -95,6 +134,11 @@ it.each(cases.flatMap((item) => [390, 1280].map((width) => ({ ...item, width }))
                 expect(document.body).not.toHaveAttribute('data-scrollbar-lock-count');
                 expect(toggler).not.toHaveAttribute('aria-controls');
                 expect(toggler).toHaveAttribute('aria-expanded', 'false');
+
+                toggler.click();
+                await vi.advanceTimersByTimeAsync(400);
+                expect(target.querySelector('[role="dialog"] .btn-close')).toHaveFocus();
+                expect(document.body).toHaveAttribute('data-scrollbar-lock-count', '1');
             }
         } finally {
             await unmount(instance);

@@ -34,10 +34,10 @@ Build hidden sidebars into your project for navigation, shopping carts, and more
 ```
 
 #### Responsive offcanvas
-Bootstrap controls initial visibility before hydration. Responsive children mount even on narrow screens,
-then unmount after dismissal as usual.
+For plain navigation, opt in to let Bootstrap display the panel inline before hydration.
+Leave this off for forms. CSS-hidden fields still participate in validation and FormData.
 ```svelte
-<Offcanvas.Root showOnBreakpoint="lg">...</Offcanvas.Root>
+<Offcanvas.Root showOnBreakpoint="lg" renderResponsiveContent>...</Offcanvas.Root>
 ```
 
 ### Lifecycle callbacks and accessibility
@@ -66,6 +66,7 @@ containing document. Closed-shadow internals, complex slots, cross-origin intern
 - `isKeyboardDismissible` (boolean): Optional. Enables dismissing the offcanvas on Escape key press.
 - `isShown` (boolean): Optional. Controls whether the offcanvas is visible.
 - `placement` (string): Optional. Position of the offcanvas ('start', 'end', 'top', 'bottom').
+- `renderResponsiveContent` (boolean): Defaults to false. Initially render closed content for a positive breakpoint set here or inherited from Navbar. Dismissal still unmounts it.
 - `showOnBreakpoint` (string): Optional. Show inline at or above a positive minimum (stock 'sm' through 'xxl'). Types exclude TypeOverrides.zeroBreakpoint ('xs' by default). Omit to inherit a parent Navbar's mode or keep a standalone overlay. A zero width acts like omission at runtime.
 - `triggerElements` (readonly Element array | null): Optional. DOM references to consumer-controlled triggers; null/undefined entries are allowed. A null list means no triggers. Enabled primary presses leave visibility to the consumer click handler. Remove a reference to revoke ownership; detached nodes are ignored. Does not set ARIA or stacking styles.
 - `useBackdrop` (boolean): Optional. Controls whether to show a backdrop when the offcanvas is open.
@@ -105,6 +106,7 @@ containing document. Closed-shadow internals, complex slots, cross-origin intern
         isKeyboardDismissible = true,
         isShown = false,
         placement = 'start',
+        renderResponsiveContent = false,
         showOnBreakpoint,
         triggerElements = [],
         useBackdrop = true,
@@ -587,7 +589,7 @@ containing document. Closed-shadow internals, complex slots, cross-origin intern
 
     // Bootstrap lays out the initial responsive content before the viewport is known.
     // After its first display, return to the normal conditional mount and Svelte outro.
-    let initiallyClosed = $state(untrack(() => rootState.isResponsive && !rootState.isShown));
+    let initiallyClosed = $state(untrack(() => renderResponsiveContent && rootState.isResponsive && !rootState.isShown));
     $effect(() => {
         if (!initiallyClosed || (rootState.isResponsive && !rootState.isShown)) return;
         initiallyClosed = false;

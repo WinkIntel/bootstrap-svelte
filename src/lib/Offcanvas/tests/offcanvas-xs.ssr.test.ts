@@ -29,8 +29,7 @@ describe('legacy Offcanvas xs SSR', () => {
     it.each([false, 'lg'] as const)('inherits collapsed Navbar %s without browser APIs', (expandOnBreakpoint) => {
         const { body } = render(NavbarResponsiveTest, { props: { expandOnBreakpoint, showOnBreakpoint: legacyXs } });
         expect(body).toContain('aria-expanded="false"');
-        if (expandOnBreakpoint) expect(body).toContain('class="offcanvas offcanvas-start"');
-        else expect(body).not.toContain('data-testid="responsive-offcanvas"');
+        expect(body).not.toContain('data-testid="responsive-offcanvas"');
         expect(body).not.toContain('role="dialog"');
         expect(body).not.toContain('offcanvas-backdrop');
     });

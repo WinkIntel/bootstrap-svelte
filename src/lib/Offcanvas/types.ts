@@ -26,6 +26,11 @@ export type OffcanvasRootProps = DivElement & {
     onShown?: EventListener;
     placement?: OffcanvasPlacement;
     /**
+     * Initially render closed content for a positive breakpoint set here or inherited from Navbar, including during SSR.
+     * Defaults to false. Dismissal still unmounts the panel. CSS-hidden controls participate in validation and FormData.
+     */
+    renderResponsiveContent?: boolean;
+    /**
      * Show inline at or above a positive minimum. Types exclude TypeOverrides.zeroBreakpoint (default `xs`).
      * Omit for a standalone overlay or to inherit Navbar mode. A zero width acts like omission at runtime.
      */

@@ -126,17 +126,23 @@
     </Offcanvas.Body>
 </Offcanvas.Root>`;
 
-    const responsiveExampleCode = `<Button colorVariant="primary" class="d-lg-none" onclick={() => showResponsive = !showResponsive}>
-    Toggle Responsive Offcanvas
-</Button>
+    const responsiveExampleCode = `<script lang="ts">
+    import { Button, Offcanvas } from '@winkintel/bootstrap-svelte';
+    let showResponsive = $state(false);
+\u003c/script>
 
-<Offcanvas.Root showOnBreakpoint="lg" placement="start">
-    <Offcanvas.Header>
-        <Offcanvas.Title>Responsive Offcanvas</Offcanvas.Title>
+<Button colorVariant="primary" class="d-lg-none" onclick={() => (showResponsive = true)}>
+    Show related components
+</Button>
+<Offcanvas.Root showOnBreakpoint="lg" renderResponsiveContent isShown={showResponsive} onHide={() => (showResponsive = false)}>
+    <Offcanvas.Header isDismissible>
+        <Offcanvas.Title>Related components</Offcanvas.Title>
     </Offcanvas.Header>
     <Offcanvas.Body>
-        <p>This is always visible on lg screens and above, but behaves like a regular offcanvas below lg breakpoint.</p>
-        <Button colorVariant="secondary" class="d-lg-none" onclick={() => showResponsive = false}>Close</Button>
+        <nav class="nav" aria-label="Related components">
+            <a class="nav-link" href="/components/nav">Nav</a>
+            <a class="nav-link" href="/components/navbar">Navbar</a>
+        </nav>
     </Offcanvas.Body>
 </Offcanvas.Root>`;
 </script>
@@ -391,26 +397,34 @@
             excludes that key from <code>showOnBreakpoint</code>. At runtime a zero width behaves like omission.
         </p>
 
+        <h3 class="h5">Rendering navigation before hydration</h3>
+        <p>
+            By default, a closed responsive panel is absent from the server HTML and stays unmounted on narrow screens until opened. For plain
+            navigation, set <code>renderResponsiveContent</code> on <code>Offcanvas.Root</code> so Bootstrap CSS can display the links inline on wide
+            screens even without JavaScript. This requires a positive breakpoint set with <code>showOnBreakpoint</code>
+            or inherited from <code>Navbar.Root</code> through <code>expandOnBreakpoint</code>.
+        </p>
+        <p>
+            This option applies only to the initial render. On narrow screens, CSS hides the mounted content until the panel opens. Dismissing it
+            still unmounts the content. <strong>Leave the option off for forms.</strong> CSS-hidden controls still participate in native validation
+            and <code>FormData</code>, so an empty required field can block submission before the panel first opens.
+        </p>
+
         <div class="card mb-3">
             <div class="card-body">
-                <p>This example will show as a regular sidebar on screens lg and up, but as an offcanvas on smaller screens.</p>
-
-                <div class="mt-4">
-                    <div class="border p-2 rounded">
-                        <div class="alert alert-info d-none d-lg-block">Resize your browser to show the responsive offcanvas toggle.</div>
-                        <Button colorVariant="primary" class="d-lg-none" onclick={() => (showResponsive = !showResponsive)}
-                            >Toggle Responsive Offcanvas</Button>
-                        <Offcanvas.Root isShown={showResponsive} showOnBreakpoint="lg" placement="start">
-                            <Offcanvas.Header>
-                                <Offcanvas.Title>Responsive Offcanvas</Offcanvas.Title>
-                            </Offcanvas.Header>
-                            <Offcanvas.Body>
-                                <p>This is always visible on lg screens and above, but behaves like a regular offcanvas below lg breakpoint.</p>
-                                <Button colorVariant="secondary" class="d-lg-none" onclick={() => (showResponsive = false)}>Close</Button>
-                            </Offcanvas.Body>
-                        </Offcanvas.Root>
-                    </div>
-                </div>
+                <p>Below <code>lg</code>, use the button to open the same links in an overlay.</p>
+                <Button colorVariant="primary" class="d-lg-none" onclick={() => (showResponsive = true)}>Show related components</Button>
+                <Offcanvas.Root showOnBreakpoint="lg" renderResponsiveContent isShown={showResponsive} onHide={() => (showResponsive = false)}>
+                    <Offcanvas.Header isDismissible>
+                        <Offcanvas.Title>Related components</Offcanvas.Title>
+                    </Offcanvas.Header>
+                    <Offcanvas.Body>
+                        <nav class="nav" aria-label="Related components">
+                            <a class="nav-link" href="/components/nav">Nav</a>
+                            <a class="nav-link" href="/components/navbar">Navbar</a>
+                        </nav>
+                    </Offcanvas.Body>
+                </Offcanvas.Root>
             </div>
         </div>
 
@@ -481,6 +495,14 @@
                         <td><code>'start' | 'end' | 'top' | 'bottom'</code></td>
                         <td><code>'start'</code></td>
                         <td>Determines the edge of the screen from which the offcanvas appears</td>
+                    </tr>
+                    <tr>
+                        <td><code>renderResponsiveContent</code></td>
+                        <td><code>boolean</code></td>
+                        <td><code>false</code></td>
+                        <td
+                            >Include closed content in the initial render, including SSR, for a positive explicit or inherited breakpoint. Dismissal
+                            still unmounts it.</td>
                     </tr>
                     <tr>
                         <td><code>showOnBreakpoint</code></td>

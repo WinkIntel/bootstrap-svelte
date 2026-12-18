@@ -67,7 +67,7 @@ describe('legacy Offcanvas xs normalization', () => {
     it('inherits a responsive Navbar and remains dismissible below its breakpoint', async () => {
         const viewport = mockMatchMedia(800);
         render(NavbarResponsiveTest, { expandOnBreakpoint: 'lg', showOnBreakpoint: legacyXs });
-        expect(screen.getByTestId('responsive-offcanvas').className).toBe('offcanvas offcanvas-start');
+        expect(screen.queryByTestId('responsive-offcanvas')).not.toBeInTheDocument();
         await fireEvent.click(screen.getByTestId('responsive-toggler'));
         await waitFor(() => expect(screen.getByTestId('responsive-offcanvas')).toHaveClass('offcanvas', 'show'));
         await fireEvent.click(screen.getByRole('button', { name: 'Close' }));

@@ -6,13 +6,6 @@ import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import NavbarResponsiveTest from './navbar-responsive-test.svelte';
 import { Navbar, Offcanvas } from '$lib/index.js';
 
-function expectInitiallyCollapsed() {
-    expect(screen.getByTestId('responsive-toggler')).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.getByTestId('responsive-toggler')).toHaveClass('collapsed');
-    expect(screen.queryByTestId('responsive-collapse')).not.toBeInTheDocument();
-    expect(screen.getByTestId('responsive-offcanvas')).not.toHaveClass('show');
-}
-
 function expectExpanded(expanded: boolean) {
     const toggler = screen.getByTestId('responsive-toggler');
     expect(toggler).toHaveAttribute('aria-expanded', String(expanded));
@@ -42,7 +35,7 @@ describe('Navbar responsive state', () => {
         mockMatchMedia(800);
         const { rerender } = render(NavbarResponsiveTest, { expandOnBreakpoint: 'lg' });
         const navbar = screen.getByTestId('responsive-navbar');
-        expectInitiallyCollapsed();
+        expectExpanded(false);
         await rerender({ expandOnBreakpoint: 'md' });
         await waitFor(expectInline);
         expect(navbar).toHaveClass('navbar-expand-md');
@@ -117,7 +110,7 @@ describe('Navbar responsive state', () => {
     it('switches at the sm boundary and can close a phone overlay', async () => {
         const viewport = mockMatchMedia(575.98);
         render(NavbarResponsiveTest, { expandOnBreakpoint: 'sm' });
-        expectInitiallyCollapsed();
+        expectExpanded(false);
         await fireEvent.click(screen.getByTestId('responsive-toggler'));
         await waitFor(() => expect(document.body).toHaveAttribute('data-scrollbar-lock-count', '1'));
         await fireEvent.click(screen.getByRole('button', { name: 'Close' }));
@@ -180,8 +173,7 @@ describe('PR 32 review regressions', () => {
     ] as const)('does not let Navbar %s force an unmatched Offcanvas %s open at %spx', async (expandOnBreakpoint, showOnBreakpoint, width) => {
         mockMatchMedia(width);
         const { rerender } = render(NavbarResponsiveTest, { expandOnBreakpoint, showOnBreakpoint });
-        expect(screen.getByTestId('responsive-offcanvas').className).toBe(`offcanvas-${showOnBreakpoint} offcanvas-start`);
-        expect(screen.getByTestId('responsive-offcanvas')).not.toHaveAttribute('role');
+        expect(screen.queryByTestId('responsive-offcanvas')).not.toBeInTheDocument();
         expect(document.body).not.toHaveAttribute('data-scrollbar-lock-count');
         await rerender({ isShown: true });
         await waitFor(() => expect(document.body).toHaveAttribute('data-scrollbar-lock-count', '1'));
